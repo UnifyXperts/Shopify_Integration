@@ -55,6 +55,17 @@ class TestSetup(ShopifyTestCase):
             [(row.warehouse, row.location_id) for row in doc.warehouse_locations], [(warehouse, "123")]
         )
 
+    def test_save_sets_the_taxjar_tax_handling(self):
+        setup.save_store({"tax_handling": "Calculated and Filed Elsewhere"}, self.settings.name)
+
+        self.assertEqual(
+            frappe.db.get_value(setup.SETTINGS, self.settings.name, "tax_handling"),
+            "Calculated and Filed Elsewhere",
+        )
+        self.assertEqual(
+            setup.get_store(self.settings.name)["tax_handling"], "Calculated and Filed Elsewhere"
+        )
+
     def test_save_keeps_the_location_name(self):
         values = {
             "warehouse_locations": [

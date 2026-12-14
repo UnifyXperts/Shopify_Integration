@@ -32,7 +32,9 @@ const STEPS = [
 		key: "features",
 		title: __("Features"),
 		intro: __("Turn on only what this store needs. You can come back and turn on more later."),
+		// Sales Tax shows only on a site with the TaxJar Integration app. Without it, the setting does nothing.
 		sections: [
+			[__("Sales Tax (TaxJar)"), ["tax_handling"], () => frappe.boot.versions?.taxjar_integration],
 			[__("Payments and Invoices"), ["sync_payments", "pos_document", "invoice_delivery_notes", "default_payment_account", "default_cost_center", "invoice_old_orders", "old_orders_until"]],
 			[__("Payouts"), ["sync_payouts"]],
 			[__("Stock Sync"), ["sync_stock", "stock_sync_minutes", "stock_zero_empty"]],
@@ -311,9 +313,10 @@ class SetupWizard {
 	// Two features side by side in each row, each with its heading, so a row stays even when a feature is off.
 	feature_fields(step) {
 		const fields = [];
-		for (let i = 0; i < step.sections.length; i += 2) {
+		const sections = step.sections.filter(([, , shown]) => !shown || shown());
+		for (let i = 0; i < sections.length; i += 2) {
 			fields.push({ fieldtype: "Section Break" });
-			step.sections.slice(i, i + 2).forEach(([label, names], column) => {
+			sections.slice(i, i + 2).forEach(([label, names], column) => {
 				if (column) fields.push({ fieldtype: "Column Break" });
 				fields.push({ fieldtype: "HTML", fieldname: `heading_${i + column}`, options: `<div class="ss-feature">${label}</div>` });
 				fields.push(...names.map((f) => this.field(f)));
@@ -436,6 +439,9 @@ class SetupWizard {
 			[__("Move Fulfillment Orders"), on("move_fulfillment_orders")],
 			[__("Shipment Tracking"), on("send_shipment_tracking")],
 			[__("Order Edit Webhook"), on("order_edit_webhook")],
+			...(frappe.boot.versions?.taxjar_integration
+				? [[__("TaxJar Tax Handling"), frappe.utils.escape_html(v.tax_handling || __("TaxJar calculates the tax"))]]
+				: []),
 			[__("Locations"), (v.warehouse_locations || []).length],
 		];
 		const notes = [

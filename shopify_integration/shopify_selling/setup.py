@@ -45,6 +45,7 @@ SETUP_FIELDS = (
     "split_discounts_by_item",
     "skip_orders_on_hold",
     "skip_3pl_orders",
+    "tax_handling",
     "sync_payments",
     "default_payment_account",
     "default_cost_center",
