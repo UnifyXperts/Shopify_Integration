@@ -19,10 +19,9 @@ By default, the app does only that. It makes no Item, Account or Warehouse, and 
 ## Requirements
 
 - Frappe and ERPNext v16
-- [Marketplace](https://github.com/UnifyXperts/marketplace-pp), for the Marketplace and Marketplace Order ID doctypes
 - [EasyPost Integration](https://github.com/UnifyXperts/easypost_integration), for the shipping services
 
-Install both apps before this one.
+Install it before this one.
 
 ## Installation
 

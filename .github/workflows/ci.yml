@@ -112,7 +112,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends redis-server libcups2-dev mariadb-client
           pip install frappe-bench
 
-      # marketplace-pp and easypost_integration are private repositories. The release app gives a token that can read them.
+      # easypost_integration is a private repository. The release app gives a token that can read them.
       - name: Get a token that can read the private apps
         id: app-token
         uses: actions/create-github-app-token@v1.11.0
@@ -121,7 +121,6 @@ jobs:
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
           owner: UnifyXperts
           repositories: |
-            marketplace-pp
             easypost_integration
 
       - name: Set up the bench
@@ -134,10 +133,6 @@ jobs:
 
           bench get-app --skip-assets erpnext --branch version-16
           # Clone outside the bench, then remove the token from the remote URL.
-          git clone --depth 1 --branch version-16 \
-            "https://x-access-token:${TOKEN}@github.com/UnifyXperts/marketplace-pp.git" ~/marketplace
-          git -C ~/marketplace remote set-url origin https://github.com/UnifyXperts/marketplace-pp.git
-          bench get-app --skip-assets ~/marketplace
           git clone --depth 1 --branch develop \
             "https://x-access-token:${TOKEN}@github.com/UnifyXperts/easypost_integration.git" ~/easypost
           git -C ~/easypost remote set-url origin https://github.com/UnifyXperts/easypost_integration.git
@@ -153,7 +148,7 @@ jobs:
           bench new-site test_site \
             --db-root-password root --admin-password admin \
             --db-host 127.0.0.1 --mariadb-user-host-login-scope='%'
-          bench --site test_site install-app erpnext marketplace easypost_integration shopify_integration
+          bench --site test_site install-app erpnext easypost_integration shopify_integration
           bench --site test_site set-config allow_tests true
 
       - name: Run the tests

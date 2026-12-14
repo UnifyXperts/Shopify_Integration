@@ -9,7 +9,6 @@ FULFILLMENT_STATUSES = ("Sent", "Failed", "Skipped")
 
 
 REQUIRED_APPS = {
-    "marketplace": "The Sales Order fields need it.",
     "easypost_integration": "The Shopify Shipping Method list links to its Parcel Service Type.",
 }
 
