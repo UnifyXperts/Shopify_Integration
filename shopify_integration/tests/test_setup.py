@@ -125,6 +125,22 @@ class TestSetup(ShopifyTestCase):
 
         self.assertRaises(frappe.ValidationError, setup.test_connection, values)
 
+    def test_connection_refuses_an_api_version_that_is_not_stable(self):
+        with patch.object(setup, "execute_graphql") as execute:
+            self.assertRaises(
+                frappe.ValidationError, setup.test_connection, {"api_version": "2026-7"}, self.settings.name
+            )
+        execute.assert_not_called()
+
+    def test_settings_refuse_an_api_version_that_is_not_stable(self):
+        self.settings.api_version = "2026-08"
+        self.assertRaises(frappe.ValidationError, self.settings.save)
+
+    def test_settings_accept_a_stable_api_version(self):
+        self.settings.api_version = " 2026-10 "
+        self.settings.save()
+        self.assertEqual(self.settings.api_version, "2026-10")
+
     def test_locations_are_given_by_number(self):
         response = {"data": {"locations": {"nodes": [{"id": "gid://shopify/Location/77", "name": "Main"}]}}}
         with patch.object(setup, "execute_graphql", return_value=response):

@@ -11,7 +11,7 @@ import os
 import frappe
 from frappe import _
 
-from .client import execute_graphql, shopify_session
+from .client import check_api_version, execute_graphql, shopify_session
 
 SETTINGS = "Shopify Integration Settings"
 MASK = "*" * 10  # what the page shows for a saved access token
@@ -188,6 +188,7 @@ def get_connection(values: dict, name: str | None) -> frappe._dict:
     api_version = values.get("api_version")
     if not (shop_name and api_version and token and token != MASK):
         frappe.throw(_("Enter the Shop Name, the API Version and the Access Token."))
+    check_api_version(api_version)
     return frappe._dict(shop_name=shop_name, api_version=api_version, get_password=lambda field: token)
 
 

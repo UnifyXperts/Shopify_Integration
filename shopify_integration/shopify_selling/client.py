@@ -5,18 +5,29 @@ Run every call inside `with shopify_session(settings):`. The session is cleared 
 """
 
 import json
+import re
 import time
 import urllib.request
 from contextlib import contextmanager
 
 import frappe
 import shopify
+from frappe import _
 
 TIMEOUT = 60  # seconds that a call waits for Shopify
+# Shopify releases a stable Admin API version each quarter, named by its year and month.
+STABLE_API_VERSION = re.compile(r"\d{4}-(01|04|07|10)")
 
 
 class ShopifyAPIError(Exception):
     """Shopify did not answer, or answered with errors and no data."""
+
+
+def check_api_version(version: str | None) -> None:
+    if version and not STABLE_API_VERSION.fullmatch(version):
+        frappe.throw(
+            _("API Version {0} is not a Shopify stable version. Enter one such as 2026-10.").format(version)
+        )
 
 
 @contextmanager
