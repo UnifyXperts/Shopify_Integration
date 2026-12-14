@@ -60,7 +60,7 @@ Each failure goes to the Error Log, and to the **Error Alert Email** of the stor
 | Python | 3.14 |
 | Frappe Framework | v16 |
 | ERPNext | v16 |
-| Shopify Admin API | A supported version, for example `2026-07` |
+| Shopify Admin API | `2026-10` (the default), or another version that Shopify supports |
 
 ## Installation
 
