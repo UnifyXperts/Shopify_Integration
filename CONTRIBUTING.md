@@ -2,6 +2,8 @@
 
 Thank you for your help. This page tells you how to set up the app, how to test a change, and how to send it.
 
+Everyone who takes part must follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## Set Up
 
 You need a bench with Frappe and ERPNext v16, and a site for tests.
