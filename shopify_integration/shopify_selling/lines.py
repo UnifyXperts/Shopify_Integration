@@ -129,15 +129,7 @@ def get_line_fields(line: dict, warehouse: str | None) -> dict:
         "warehouse": warehouse,
         "custom_sku": line["sku"],
         "custom_shopify_line_item_id": line["id"],
-        "custom_shopify_unit_tax": get_unit_tax(line),
     }
-
-
-def get_unit_tax(line: dict) -> float:
-    """The tax of one unit. Shopify gives the tax of the line over its ordered quantity."""
-    tax = sum(get_amount(tax_line["priceSet"]) for tax_line in line.get("taxLines") or [])
-    ordered = line.get("quantity") or line["currentQuantity"]
-    return flt(tax / ordered, 9)
 
 
 def ensure_items(settings, lines: list[dict]) -> None:

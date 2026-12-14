@@ -59,8 +59,6 @@
   "shopify_expense_parent_account",
   "partial_delivery_section",
   "split_discounts_by_item",
-  "column_break_partial_delivery",
-  "split_tax_by_line",
   "taxjar_section",
   "tax_handling",
   "payments_tab",
@@ -441,7 +439,7 @@
    "options": "Account"
   },
   {
-   "description": "How a Delivery Note or a Sales Invoice for part of an order gets its share of the discount and the tax.",
+   "description": "How a Delivery Note or a Sales Invoice for part of an order gets its share of the discount.",
    "fieldname": "partial_delivery_section",
    "fieldtype": "Section Break",
    "label": "Partial Deliveries"
@@ -452,17 +450,6 @@
    "fieldname": "split_discounts_by_item",
    "fieldtype": "Check",
    "label": "Split Discounts Across Items"
-  },
-  {
-   "fieldname": "column_break_partial_delivery",
-   "fieldtype": "Column Break"
-  },
-  {
-   "default": "0",
-   "description": "Give each Delivery Note and Sales Invoice of a Shopify order the tax of the items that it delivers, from the tax that Shopify charged on each line. The one that completes the order gets what is left. Only the Actual tax rows change. Shipping rows do not change.",
-   "fieldname": "split_tax_by_line",
-   "fieldtype": "Check",
-   "label": "Split Tax By Delivered Items"
   },
   {
    "fieldname": "taxjar_section",
@@ -840,7 +827,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-11 14:00:00.000000",
+ "modified": "2026-12-14 23:00:00.000000",
  "modified_by": "Administrator",
  "module": "Shopify Integration",
  "name": "Shopify Integration Settings",

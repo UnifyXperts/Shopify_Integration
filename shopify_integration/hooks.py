@@ -18,11 +18,7 @@ before_tests = "shopify_integration.tests.setup.before_tests"
 
 doc_events = {
     "Sales Order": {"on_submit": "shopify_integration.shopify_selling.locations.on_sales_order_submit"},
-    "Delivery Note": {
-        "before_validate": "shopify_integration.shopify_selling.line_tax.split_line_tax",
-        "on_submit": "shopify_integration.shopify_selling.invoicing.on_delivery_note_submit",
-    },
-    "Sales Invoice": {"before_validate": "shopify_integration.shopify_selling.line_tax.split_line_tax"},
+    "Delivery Note": {"on_submit": "shopify_integration.shopify_selling.invoicing.on_delivery_note_submit"},
     "Shipment": {"before_validate": "shopify_integration.shopify_selling.shipping_methods.copy_to_shipment"},
     "Journal Entry": {
         "on_trash": "shopify_integration.shopify_selling.payout_journal.on_journal_entry_trash"
