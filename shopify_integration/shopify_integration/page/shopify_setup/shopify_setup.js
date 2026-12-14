@@ -32,7 +32,9 @@ const STEPS = [
 		key: "features",
 		title: __("Features"),
 		intro: __("Turn on only what this store needs. You can come back and turn on more later."),
+		// Sales Tax shows only on a site with the TaxJar Integration app. Without it, the setting does nothing.
 		sections: [
+			[__("Sales Tax (TaxJar)"), ["tax_handling"], () => frappe.boot.versions?.taxjar_integration],
 			[__("Payments and Invoices"), ["sync_payments", "pos_document", "invoice_delivery_notes", "default_payment_account", "default_cost_center", "invoice_old_orders", "old_orders_until"]],
 			[__("Payouts"), ["sync_payouts"]],
 			[__("Stock Sync"), ["sync_stock", "stock_sync_minutes", "stock_zero_empty"]],
@@ -95,7 +97,7 @@ class ShopifySetup {
 	}
 
 	async open_wizard(name) {
-		const values = name ? (await frappe.call(`${API}.get_store`, { name })).message : { enabled: 1, api_version: "2026-07" };
+		const values = name ? (await frappe.call(`${API}.get_store`, { name })).message : { enabled: 1, api_version: "2026-10" };
 		this.wizard = new SetupWizard(this, name, values);
 	}
 
@@ -256,7 +258,17 @@ class SetupWizard {
 	// Mandatory fields of the shown step. get_values shows the missing ones.
 	check_step() {
 		const step = this.steps[this.index];
-		return Boolean(this.groups[step.key].get_values());
+		if (!this.groups[step.key].get_values()) return false;
+		return step.key === "locations" ? this.check_locations() : true;
+	}
+
+	// The settings refuse Sync Stock Levels without a location to sync. Say it on this step, not at the save.
+	check_locations() {
+		const values = this.get_values();
+		const rows = values.warehouse_locations || [];
+		if (!values.sync_stock || rows.some((row) => row.sync_stock && row.warehouse && row.location_id)) return true;
+		frappe.msgprint(__("Sync Stock Levels needs a warehouse with Sync Stock and its Shopify location in the Locations table."));
+		return false;
 	}
 
 	make_group(step) {
@@ -279,6 +291,9 @@ class SetupWizard {
 	field(fieldname, doctype = SETTINGS) {
 		const df = { ...frappe.meta.get_docfield(doctype, fieldname) };
 		if (fieldname === "shop_name" && this.name) df.read_only = 1; // the shop name is the document name
+		// The form asks for these only when the store is enabled. Enabled is on the last step, so each step
+		// asks for its own, and the save does not fail at the end.
+		if (df.mandatory_depends_on === "enabled") df.reqd = 1;
 		if (["Account", "Warehouse", "Cost Center"].includes(df.options) && df.fieldtype === "Link") {
 			const is_group = fieldname === "shopify_expense_parent_account" ? 1 : 0;
 			df.get_query = () => ({ filters: { company: this.get_values().company, is_group } });
@@ -298,9 +313,10 @@ class SetupWizard {
 	// Two features side by side in each row, each with its heading, so a row stays even when a feature is off.
 	feature_fields(step) {
 		const fields = [];
-		for (let i = 0; i < step.sections.length; i += 2) {
+		const sections = step.sections.filter(([, , shown]) => !shown || shown());
+		for (let i = 0; i < sections.length; i += 2) {
 			fields.push({ fieldtype: "Section Break" });
-			step.sections.slice(i, i + 2).forEach(([label, names], column) => {
+			sections.slice(i, i + 2).forEach(([label, names], column) => {
 				if (column) fields.push({ fieldtype: "Column Break" });
 				fields.push({ fieldtype: "HTML", fieldname: `heading_${i + column}`, options: `<div class="ss-feature">${label}</div>` });
 				fields.push(...names.map((f) => this.field(f)));
@@ -352,7 +368,13 @@ class SetupWizard {
 			{ fieldtype: "HTML", fieldname: "summary" },
 			{ fieldtype: "Section Break" },
 			this.field("enabled"),
-			{ fieldtype: "Check", fieldname: "queue_order_sync", label: __("Sync the orders since the start date after saving"), default: this.name ? 0 : 1 },
+			{
+				fieldtype: "Check",
+				fieldname: "queue_order_sync",
+				label: __("Sync the orders since the start date after saving"),
+				default: this.name ? 0 : 1,
+				depends_on: () => this.get_values().order_syncing_start_date,
+			},
 			{ fieldtype: "Check", fieldname: "add_webhook", label: __("Add the order edit webhook to Shopify after saving"), depends_on: () => this.get_values().order_edit_webhook },
 		];
 	}
@@ -417,6 +439,9 @@ class SetupWizard {
 			[__("Move Fulfillment Orders"), on("move_fulfillment_orders")],
 			[__("Shipment Tracking"), on("send_shipment_tracking")],
 			[__("Order Edit Webhook"), on("order_edit_webhook")],
+			...(frappe.boot.versions?.taxjar_integration
+				? [[__("TaxJar Tax Handling"), frappe.utils.escape_html(v.tax_handling || __("TaxJar calculates the tax"))]]
+				: []),
 			[__("Locations"), (v.warehouse_locations || []).length],
 		];
 		const notes = [
@@ -445,7 +470,7 @@ class SetupWizard {
 		});
 		frappe.show_alert({ message: __("Store {0} is saved.", [name]), indicator: "green" });
 		try {
-			if (queue_order_sync && values.enabled) {
+			if (queue_order_sync && values.enabled && values.order_syncing_start_date) {
 				await frappe.call("shopify_integration.shopify_selling.sync.sync_orders_from_start_date", { settings_name: name });
 			}
 			if (add_webhook && values.order_edit_webhook) {

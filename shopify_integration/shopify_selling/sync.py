@@ -56,7 +56,7 @@ def enqueue_sync(settings_name: str, start_date) -> None:
 
 
 def sync_orders(settings_name: str, start_date: str) -> None:
-    """Import the orders created after the start date, except the cancelled ones."""
+    """Import the orders created on or after the start date, except the cancelled ones."""
     settings = frappe.get_doc(SETTINGS, settings_name)
     try:
         orders = fetch_orders(settings, start_date)
@@ -88,7 +88,7 @@ def get_query_flags(settings) -> dict:
 def fetch_orders(settings, start_date: str) -> list[dict]:
     variables = {
         "nos": PAGE_SIZE,
-        "order_query": f"(created_at:>{start_date}) AND (-status:CANCELLED)",
+        "order_query": f"(created_at:>={start_date}) AND (-status:CANCELLED)",
         **get_query_flags(settings),
     }
     orders = []

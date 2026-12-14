@@ -55,6 +55,17 @@ class TestSetup(ShopifyTestCase):
             [(row.warehouse, row.location_id) for row in doc.warehouse_locations], [(warehouse, "123")]
         )
 
+    def test_save_sets_the_taxjar_tax_handling(self):
+        setup.save_store({"tax_handling": "Calculated and Filed Elsewhere"}, self.settings.name)
+
+        self.assertEqual(
+            frappe.db.get_value(setup.SETTINGS, self.settings.name, "tax_handling"),
+            "Calculated and Filed Elsewhere",
+        )
+        self.assertEqual(
+            setup.get_store(self.settings.name)["tax_handling"], "Calculated and Filed Elsewhere"
+        )
+
     def test_save_keeps_the_location_name(self):
         values = {
             "warehouse_locations": [
@@ -115,19 +126,35 @@ class TestSetup(ShopifyTestCase):
         with patch.object(
             setup, "execute_graphql", return_value=shop_response("read_orders", "read_inventory")
         ):
-            result = setup.test_connection({"api_version": "2026-07", "sync_stock": 1}, self.settings.name)
+            result = setup.test_connection({"api_version": "2026-10", "sync_stock": 1}, self.settings.name)
 
         self.assertEqual(result["shop"], "Test Shop")
         self.assertEqual(result["missing_scopes"], ["write_inventory", "read_locations"])
 
     def test_connection_needs_a_token_for_a_new_store(self):
-        values = {"shop_name": "new-shop", "api_version": "2026-07", "access_token": setup.MASK}
+        values = {"shop_name": "new-shop", "api_version": "2026-10", "access_token": setup.MASK}
 
         self.assertRaises(frappe.ValidationError, setup.test_connection, values)
+
+    def test_connection_refuses_an_api_version_that_is_not_stable(self):
+        with patch.object(setup, "execute_graphql") as execute:
+            self.assertRaises(
+                frappe.ValidationError, setup.test_connection, {"api_version": "2026-7"}, self.settings.name
+            )
+        execute.assert_not_called()
+
+    def test_settings_refuse_an_api_version_that_is_not_stable(self):
+        self.settings.api_version = "2026-08"
+        self.assertRaises(frappe.ValidationError, self.settings.save)
+
+    def test_settings_accept_a_stable_api_version(self):
+        self.settings.api_version = " 2026-10 "
+        self.settings.save()
+        self.assertEqual(self.settings.api_version, "2026-10")
 
     def test_locations_are_given_by_number(self):
         response = {"data": {"locations": {"nodes": [{"id": "gid://shopify/Location/77", "name": "Main"}]}}}
         with patch.object(setup, "execute_graphql", return_value=response):
-            locations = setup.get_locations({"api_version": "2026-07"}, self.settings.name)
+            locations = setup.get_locations({"api_version": "2026-10"}, self.settings.name)
 
         self.assertEqual(locations, [{"location_id": "77", "name": "Main"}])

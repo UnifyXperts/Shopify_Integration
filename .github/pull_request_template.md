@@ -12,5 +12,5 @@
 - [ ] A new feature is an option in Shopify Integration Settings, off by default.
 - [ ] The tests pass: `bench --site <site> run-tests --app shopify_integration`.
 - [ ] `pre-commit run --all-files` passes.
-- [ ] The user guide in `docs/wiki` is updated, if users see the change.
+- [ ] The user guide in the wiki is updated, if users see the change.
 - [ ] A breaking change has a `BREAKING CHANGE:` footer that explains it.

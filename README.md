@@ -1,75 +1,134 @@
+<img src="./shopify_integration/public/images/logo.svg" alt="Shopify Integration logo" width="64" align="left"/>
+
 # Shopify Integration
 
-Shopify Integration connects a Shopify store to ERPNext. It copies the Shopify orders into ERPNext as Sales Orders, and sends the tracking numbers of Shipments back to Shopify.
+**Shopify orders in ERPNext with their exact sales tax, ready for TaxJar, and tracking back in Shopify.** A Frappe app for ERPNext v16 by UnifyXperts.
 
-By default, the app does only that. It makes no Item, Account or Warehouse, and it does no accounting. Each other feature is an option in **Shopify Integration Settings**, and is off until you turn it on.
+[![CI](https://github.com/UnifyXperts/Shopify_Integration/actions/workflows/ci.yml/badge.svg?branch=version-16&event=push)](https://github.com/UnifyXperts/Shopify_Integration/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/UnifyXperts/Shopify_Integration)](https://github.com/UnifyXperts/Shopify_Integration/releases)
+[![License: GPL v3](https://img.shields.io/badge/License-GPL_v3-blue.svg)](license.txt)
 
-Frappe's [ecommerce_integrations](https://github.com/frappe/ecommerce_integrations) app also connects Shopify. Use this app when you want a small default that only syncs orders and tracking, and adds other features one option at a time.
+[User guide](https://github.com/UnifyXperts/Shopify_Integration/wiki) · [Install](#install) · [Releases](https://github.com/UnifyXperts/Shopify_Integration/releases) · [Report a problem](https://github.com/UnifyXperts/Shopify_Integration/issues/new/choose)
 
-## Key Features
+---
 
-- **Order sync**: every 10 minutes, each new Shopify order becomes a submitted Sales Order, with its items, tax, shipping, customer and addresses.
-- **Shopify POS**: a Delivery Note or a Sales Invoice for each POS order, with the Serial Nos of the order lines.
-- **Shipment tracking**: the tracking numbers of each Shipment fulfill the Shopify order.
-- **Shipping methods**: each Shopify delivery method maps to a Ship Via text for the shipping team.
-- **Payments and invoices** (option): a Payment Entry for each Shopify payment, and the Sales Invoice of paid or delivered orders.
-- **Payouts** (option): the Shopify Payments payouts, and a Journal Entry for each deposit.
-- **Stock sync** (option): the stock of ERPNext warehouses goes to the Shopify locations.
-- **Order edits** (option): an edited Shopify order amends its Sales Order.
-- **Error alerts**: each failure goes to the Error Log and to an email address, once.
+## Small by default
+
+Out of the box, the app does one job: each new Shopify order becomes a submitted Sales Order in ERPNext. It does not make Items, Accounts or Warehouses, and it does no accounting.
+
+Everything else is an option in **Shopify Integration Settings**. An option stays off until you turn it on, and it asks only for its own fields. A store gets the features that it uses, and the app writes nothing to your books that you did not ask for.
+
+```mermaid
+flowchart LR
+    S[Shopify store] -- "new orders, every 10 min" --> SO[Sales Order]
+    SO --> SH[Delivery Note and Shipment]
+    SH -- "tracking numbers (option)" --> S
+    W[ERPNext warehouses] -. "stock levels (option)" .-> S
+    S -. "payments and payouts (option)" .-> A[Payment Entry and Journal Entry]
+    SO -. "exact Shopify tax" .-> T[TaxJar]
+```
+
+## Sales tax with TaxJar
+
+Shopify calculates the sales tax of each order. The app copies that tax to the Sales Order as Shopify charged it, and the Delivery Notes and Sales Invoices keep the same tax rows. ERPNext does not calculate the tax again, and does not divide it.
+
+With Frappe's [TaxJar Integration](https://github.com/frappe/taxjar_integration) app installed, choose the **TaxJar Tax Handling** of each store. It tells TaxJar who calculates and who files the tax of the Shopify orders:
+
+| TaxJar Tax Handling | What TaxJar does |
+| --- | --- |
+| Calculated and Filed Elsewhere | Keeps the Shopify tax, and gets nothing. Use it when Shopify, or the TaxJar connection of the store, files the tax. |
+| Calculated Elsewhere, Filed by ERPNext | Keeps the Shopify tax, and gets each invoice with it, so that TaxJar files it. Use it only when the store is not also connected to TaxJar, or each sale is filed two times. |
+| Empty | Calculates the tax as for a sale made in ERPNext. |
+
+The Delivery Notes, Sales Invoices and credit notes of an order take its value. A change also updates the Shopify orders and drafts made before it. Set it on the **Shopify Setup** page or in the settings.
+
+## What you get
+
+**Always on**
+
+- **Orders.** Each new order becomes a submitted Sales Order, with its items, tax, shipping, customer and addresses. A failed order stays out of ERPNext until you fix the cause, and the next sync tries it again.
+- **Shopify POS.** A POS order also gets a Delivery Note or a Sales Invoice, with the Serial Nos of its lines.
+- **Shipping methods.** Each Shopify delivery method maps to a Ship Via text for the shipping team.
+- **Error alerts.** Each failure goes to the Error Log, and to the **Error Alert Email** of the store.
+
+**Options**
+
+| Turn on | And the app |
+| --- | --- |
+| Send Shipment Tracking to Shopify | Sends the tracking numbers of each Shipment, and fulfills the Shopify order. |
+| Make Payment Entries | Makes a Payment Entry for each Shopify payment. |
+| Invoice Paid Orders, Invoice Delivery Notes | Makes the Sales Invoice of paid or delivered orders. |
+| Sync Payouts | Gets the Shopify Payments payouts, and can make a Journal Entry for each deposit. |
+| Sync Stock Levels | Sends the stock of each mapped warehouse to its Shopify location. |
+| Move Fulfillment Orders | Moves the Shopify fulfillment order to the location of the warehouse. |
+| Update Sales Orders On Order Edit | Amends the Sales Order when the order is edited in Shopify, through a signed webhook. |
+| Create Missing Items, Addresses or Accounts | Makes the record when an order needs one that ERPNext does not have. |
+| TaxJar Tax Handling | Sends the Shopify tax to TaxJar for filing, or keeps it out of TaxJar. See [Sales tax with TaxJar](#sales-tax-with-taxjar). |
 
 ## Requirements
 
-- Frappe and ERPNext v16
+- Frappe Framework and ERPNext v16, on Python 3.14.
+- The scheduler on, because the syncs are background jobs.
+- Optional: Frappe's [TaxJar Integration](https://github.com/frappe/taxjar_integration) app, `version-16` branch, for the TaxJar Tax Handling.
+- A Shopify custom app with an Admin API access token. The app calls the Shopify GraphQL Admin API through the official [ShopifyAPI](https://github.com/Shopify/shopify_python_api) client. The default API version is `2026-10`, and any version that Shopify supports works.
 
-## Installation
+## Install
 
 ```bash
 bench get-app https://github.com/UnifyXperts/Shopify_Integration --branch version-16
-bench --site <site> install-app shopify_integration
-bench --site <site> migrate
+bench --site <site-name> install-app shopify_integration
+bench --site <site-name> migrate
 ```
 
-Then open the **Shopify Setup** page to connect a store.
+## Connect a store
 
-## Documentation
+As a System Manager, open the **Shopify Setup** page and click **Connect a Store**. The page has five steps, and it checks each step before the next one:
 
-The user guide is in [docs/wiki](docs/wiki):
+1. **Connect:** the Shop Name, the API Version and the access token. **Test Connection** shows the scopes that the token does not have.
+2. **Orders:** the Company, the Marketplace, the Price List, the Warehouse, and the tax and shipping accounts.
+3. **Features:** the TaxJar Tax Handling, when the TaxJar app is installed, and the options that the store needs.
+4. **Locations:** the Warehouse of each Shopify location, when you sync stock or move fulfillment orders.
+5. **Review:** a summary of the store. Then save.
 
-- [Connect a Shopify Store](docs/wiki/shopify-setup.md)
-- [Shopify Integration Settings](docs/wiki/shopify-integration-settings.md)
-- [Shopify Orders](docs/wiki/shopify-orders.md)
-- [Shopify Shipping Methods](docs/wiki/shopify-shipping-methods.md)
-- [Shopify Payments and Invoices](docs/wiki/shopify-payments-and-invoices.md)
-- [Shopify Stock Sync and Locations](docs/wiki/shopify-stock-sync-and-locations.md)
-- [Shopify Payouts](docs/wiki/shopify-payouts.md)
-- [Shopify Shipment Tracking](docs/wiki/shopify-shipment-tracking.md)
+The user guide page [Connect a Shopify Store](https://github.com/UnifyXperts/Shopify_Integration/wiki/Connect-a-Shopify-Store) lists the scopes that each option needs.
 
-## Development
+## Scheduled jobs
 
-Run the tests:
+| Job | Runs | Does work when |
+| --- | --- | --- |
+| Order sync | Every 10 minutes | Always, for each enabled store |
+| Shipment tracking | Every 5 minutes | Send Shipment Tracking to Shopify is on |
+| Stock sync | Every 5 minutes, at the interval of the store | Sync Stock Levels is on |
+| Late payments | Every 30 minutes | Make Payment Entries is on |
+| Payouts | Every hour | Sync Payouts is on |
+
+Shopify removes an API version about one year after its release. Change the **API Version** of each store before then, and test the sync.
+
+## Common problems
+
+| Problem | Fix |
+| --- | --- |
+| No orders come in | Tick **Enabled**, and check that the scheduler is on. Look in the Error Log for entries that start with "Shopify". |
+| A SKU has no Item | Make the Item with the SKU as its Item Code, or turn on **Create Missing Items**. |
+| A delivery method has no Shopify Shipping Method | Add a row for it in the **Shopify Shipping Method** list. |
+| An old order did not come in | The scheduled sync gets only the last days. Click **Sync Orders** on the settings. |
+
+## User guide
+
+The [wiki](https://github.com/UnifyXperts/Shopify_Integration/wiki) has a page for each part of the app: [Connect a Shopify Store](https://github.com/UnifyXperts/Shopify_Integration/wiki/Connect-a-Shopify-Store), [Settings](https://github.com/UnifyXperts/Shopify_Integration/wiki/Shopify-Integration-Settings), [Orders](https://github.com/UnifyXperts/Shopify_Integration/wiki/Shopify-Orders), [Shipping Methods](https://github.com/UnifyXperts/Shopify_Integration/wiki/Shopify-Shipping-Methods), [Payments and Invoices](https://github.com/UnifyXperts/Shopify_Integration/wiki/Shopify-Payments-and-Invoices), [Stock Sync and Locations](https://github.com/UnifyXperts/Shopify_Integration/wiki/Shopify-Stock-Sync-and-Locations), [Payouts](https://github.com/UnifyXperts/Shopify_Integration/wiki/Shopify-Payouts) and [Shipment Tracking](https://github.com/UnifyXperts/Shopify_Integration/wiki/Shopify-Shipment-Tracking).
+
+## Develop
 
 ```bash
-bench --site <site> set-config allow_tests true
-bench --site <site> run-tests --app shopify_integration
+bench --site <site-name> set-config allow_tests true
+bench --site <site-name> run-tests --app shopify_integration
+pre-commit install && pre-commit run --all-files
 ```
 
-Run the code checks before a commit:
-
-```bash
-pip install pre-commit
-pre-commit install
-pre-commit run --all-files
-```
-
-Pull requests go to `develop`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the steps and the rules.
-
-To report a security problem, see [SECURITY.md](SECURITY.md). Do not open a public issue for it.
+Pull requests go to `develop`. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md) first. Report a security problem privately, as [SECURITY.md](SECURITY.md) says, and not in a public issue.
 
 ## License
 
-MIT. See [license.txt](license.txt).
+[GPL-3.0](license.txt). Copyright (c) 2026 UnifyXperts, support@unifyxperts.com.
 
-This project is not affiliated with or endorsed by Shopify Inc. Shopify is a trademark of Shopify Inc.
-
-Maintained by UnifyXperts, support@unifyxperts.com.
+Shopify is a trademark of Shopify Inc. This project is not affiliated with or endorsed by Shopify Inc.

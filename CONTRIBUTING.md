@@ -2,6 +2,8 @@
 
 Thank you for your help. This page tells you how to set up the app, how to test a change, and how to send it.
 
+Everyone who takes part must follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## Set Up
 
 You need a bench with Frappe and ERPNext v16, and a site for tests.
@@ -34,7 +36,7 @@ The first test run sets up the site. On a new site, it completes the setup wizar
 - Keep the default small. A new feature is an option in **Shopify Integration Settings**, and the option is off by default. Put the field in the tab and the section of its subject.
 - Put a custom field of another doctype in the `shopify_integration/shopify_integration/custom` folder, with the module `Shopify Integration`.
 - Add or change a test for each change. A bug fix gets a test that fails without the fix.
-- Change the user guide in `docs/wiki` when the change affects users.
+- Change the user guide in the [wiki](https://github.com/UnifyXperts/Shopify_Integration/wiki) when the change affects users. Say in the pull request which pages you changed.
 - Make one commit for each logical change.
 
 ## Test

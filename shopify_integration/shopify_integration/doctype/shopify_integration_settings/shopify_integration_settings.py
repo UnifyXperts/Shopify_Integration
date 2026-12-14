@@ -6,9 +6,14 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint
 
+from shopify_integration.shopify_selling.client import check_api_version
+
 
 class ShopifyIntegrationSettings(Document):
     def validate(self):
+        self.api_version = (self.api_version or "").strip() or None
+        check_api_version(self.api_version)
+
         if self.default_tax_charge_type == "On Net Total" and not self.auto_create_accounts:
             frappe.throw(
                 _(
