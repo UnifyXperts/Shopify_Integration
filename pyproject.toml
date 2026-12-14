@@ -5,7 +5,7 @@ authors = [
 ]
 description = "Sync Shopify orders to ERPNext Sales Orders, and send shipment tracking back to Shopify"
 license = "GPL-3.0-only"
-requires-python = ">=3.10"
+requires-python = ">=3.14"
 readme = "README.md"
 dynamic = ["version"]
 dependencies = [
