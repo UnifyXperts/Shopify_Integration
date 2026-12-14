@@ -9,7 +9,7 @@ By default, the app does only that. It makes no Item, Account or Warehouse, and 
 - **Order sync**: every 10 minutes, each new Shopify order becomes a submitted Sales Order, with its items, tax, shipping, customer and addresses.
 - **Shopify POS**: a Delivery Note or a Sales Invoice for each POS order, with the Serial Nos of the order lines.
 - **Shipment tracking**: the tracking numbers of each Shipment fulfill the Shopify order.
-- **Shipping methods**: each Shopify delivery method maps to a shipping service.
+- **Shipping methods**: each Shopify delivery method maps to a Ship Via text for the shipping team.
 - **Payments and invoices** (option): a Payment Entry for each Shopify payment, and the Sales Invoice of paid or delivered orders.
 - **Payouts** (option): the Shopify Payments payouts, and a Journal Entry for each deposit.
 - **Stock sync** (option): the stock of ERPNext warehouses goes to the Shopify locations.
@@ -23,7 +23,7 @@ By default, the app does only that. It makes no Item, Account or Warehouse, and 
 ## Installation
 
 ```bash
-bench get-app https://github.com/UnifyXperts/shopify-integration-pp --branch version-16
+bench get-app https://github.com/UnifyXperts/Shopify_Integration --branch develop
 bench --site <site> install-app shopify_integration
 bench --site <site> migrate
 ```
