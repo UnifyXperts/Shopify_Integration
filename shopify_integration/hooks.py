@@ -1,7 +1,7 @@
 app_name = "shopify_integration"
 app_title = "Shopify Integration"
 app_publisher = "UnifyXperts"
-app_description = "Sync Shopify orders to ERPNext Sales Orders, and send shipment tracking back to Shopify"
+app_description = "Sync Shopify orders to ERPNext with their exact sales tax for TaxJar, and send shipment tracking back to Shopify"
 app_email = "support@unifyxperts.com"
 app_license = "gpl-3.0"
 app_logo_url = "/assets/shopify_integration/images/logo.svg"
