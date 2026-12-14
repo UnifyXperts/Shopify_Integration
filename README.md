@@ -19,9 +19,6 @@ By default, the app does only that. It makes no Item, Account or Warehouse, and 
 ## Requirements
 
 - Frappe and ERPNext v16
-- [EasyPost Integration](https://github.com/UnifyXperts/easypost_integration), for the shipping services
-
-Install it before this one.
 
 ## Installation
 

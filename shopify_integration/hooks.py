@@ -10,7 +10,6 @@ doctype_js = {"Shipment": "public/js/shipment.js"}
 # The soft icon of the dock and the dual-tone icon of the sidebar header.
 app_include_icons = ["/assets/shopify_integration/icons.svg"]
 
-before_install = "shopify_integration.install.before_install"
 after_install = "shopify_integration.install.after_install"
 after_migrate = "shopify_integration.install.after_migrate"
 
