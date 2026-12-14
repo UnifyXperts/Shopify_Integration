@@ -25,7 +25,7 @@ Frappe's [ecommerce_integrations](https://github.com/frappe/ecommerce_integratio
 ## Installation
 
 ```bash
-bench get-app https://github.com/UnifyXperts/Shopify_Integration --branch develop
+bench get-app https://github.com/UnifyXperts/Shopify_Integration --branch version-16
 bench --site <site> install-app shopify_integration
 bench --site <site> migrate
 ```
