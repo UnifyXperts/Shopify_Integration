@@ -819,7 +819,7 @@
   },
   {
    "default": "0",
-   "description": "Do not send tracking for, or amend, a Sales Order that has an Extensiv Order Number.",
+   "description": "Do not send tracking for, or amend, a Sales Order that has a 3PL Order Number.",
    "fieldname": "skip_3pl_orders",
    "fieldtype": "Check",
    "label": "Skip Orders That A 3PL Fulfills"
@@ -827,7 +827,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-14 23:00:00.000000",
+ "modified": "2026-12-15 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Shopify Integration",
  "name": "Shopify Integration Settings",
