@@ -1,3 +1,5 @@
+<img src="shopify_integration/public/images/logo.svg" alt="Shopify Integration logo" width="72">
+
 # Shopify Integration
 
 Shopify Integration connects a Shopify store to ERPNext. It copies the Shopify orders into ERPNext as Sales Orders, and sends the tracking numbers of Shipments back to Shopify.
