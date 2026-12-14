@@ -6,8 +6,11 @@ on:
   pull_request:
     branches: [develop, version-16]
     types: [opened, edited, synchronize, reopened]
-  # No push trigger: develop is the head of the release pull request, so a push to develop would run
-  # the same checks a second time. Each change reaches develop through a pull request that ran them.
+  # A push to version-16 checks the released code once more. The README badge shows these runs, so a
+  # pull request run that a later push cancelled does not show as failing. No push trigger on develop:
+  # develop is the head of the release pull request, so its pushes are checked there.
+  push:
+    branches: [version-16]
   workflow_dispatch:
 
 concurrency:
