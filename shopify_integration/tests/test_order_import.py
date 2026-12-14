@@ -261,9 +261,9 @@ class TestOrderImport(ShopifyTestCase):
         self.assertEqual(frappe.db.count("Sales Order", {"marketplace_order_id": "#7018"}), 1)
 
     def skip_without_recipient_fields(self):
-        """EasyPost Integration adds the person and company fields to Address. CI runs without it."""
+        """A shipping app can add the person and company fields to Address. CI runs without them."""
         if not frappe.get_meta("Address").has_field("first_name"):
-            self.skipTest("Address has no person and company fields without EasyPost Integration")
+            self.skipTest("Address has no person and company fields on this site")
 
     def get_sales_order(self, order_name: str):
         name = frappe.db.get_value("Sales Order", {"marketplace_order_id": order_name})

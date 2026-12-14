@@ -10,7 +10,7 @@ document that completes the order gets what is left, so the documents add up to 
 Each kind of document (Delivery Note, Sales Invoice) keeps its own count, returns included: a return takes back
 the tax of its units.
 
-Shipping rows do not change. The EasyPost Integration app splits shipping when it adds shipping charges.
+Shipping rows do not change.
 An invoice made from a Delivery Note keeps the tax of the Delivery Note.
 """
 
@@ -176,14 +176,8 @@ def get_tax_rows(sales_order: str) -> dict[tuple, float]:
 
 
 def get_shipping_accounts(company: str) -> set[str]:
-    accounts = set(
-        frappe.get_all("Shopify Integration Settings", {"company": company}, pluck="shipping_account")
-    )
-    if "easypost_integration" in frappe.get_installed_apps():
-        settings = frappe.get_cached_doc("EasyPost Settings")
-        if settings.get("add_shipping_charges"):
-            accounts.add(settings.get("shipping_charge_account"))
-    return accounts - {None, ""}
+    accounts = frappe.get_all("Shopify Integration Settings", {"company": company}, pluck="shipping_account")
+    return set(accounts) - {None, ""}
 
 
 def key(row) -> tuple[str, str]:

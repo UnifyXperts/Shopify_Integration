@@ -14,7 +14,7 @@ from .orders import ShopifyOrder
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fulfillment.graphql")) as f:
     FULFILLMENT_QUERIES = f.read()
 
-# Shopify makes tracking links from these exact names. EasyPost names some carriers differently.
+# Shopify makes tracking links from these exact names. Shipping apps name some carriers differently.
 CARRIER_NAMES = {
     "FEDEX": "FedEx",
     "FEDEXDEFAULT": "FedEx",

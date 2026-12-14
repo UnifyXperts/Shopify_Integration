@@ -10,7 +10,7 @@ from .alerts import OrderError
 
 # Orders without a customer, like many walk-in sales on Shopify POS, are sold to this Customer.
 GUEST_CUSTOMER = "Shopify Guest"
-# Address field (EasyPost Integration): key of the Shopify address.
+# Address field (added by a shipping app): key of the Shopify address.
 RECIPIENT_FIELDS = {"first_name": "firstName", "last_name": "lastName", "company_name": "company"}
 
 
@@ -95,8 +95,8 @@ def get_address(
 
 
 def get_address_fields(shopify_address: dict) -> dict:
-    """The fields of the Address. The person and the company are set only on a site with EasyPost Integration,
-    which adds these fields to Address for the Shipping Label."""
+    """The fields of the Address. The person and the company are set only when a shipping app adds these
+    fields to Address, for the shipping label."""
     fields = {
         "address_line1": shopify_address.get("address1"),
         "address_line2": shopify_address.get("address2"),

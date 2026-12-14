@@ -1,7 +1,7 @@
 """
 Send the tracking of a Shipment to Shopify as a fulfillment of each Shopify order on it.
 
-EasyPost and other shipping apps write the tracking with db_set, which runs no document hooks.
+Shipping apps write the tracking with db_set, which runs no document hooks.
 So a scheduled job finds the new tracking numbers, and a Shipment button sends again after a failure.
 """
 
