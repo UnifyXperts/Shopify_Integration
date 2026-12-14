@@ -141,8 +141,8 @@
    "fieldtype": "Column Break"
   },
   {
-   "default": "2026-07",
-   "description": "The Shopify Admin API version, for example 2026-07.",
+   "default": "2026-10",
+   "description": "The Shopify Admin API version, for example 2026-10. Shopify supports each version for about one year.",
    "fieldname": "api_version",
    "fieldtype": "Data",
    "label": "API Version",

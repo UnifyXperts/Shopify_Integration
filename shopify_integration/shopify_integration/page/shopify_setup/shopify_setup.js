@@ -95,7 +95,7 @@ class ShopifySetup {
 	}
 
 	async open_wizard(name) {
-		const values = name ? (await frappe.call(`${API}.get_store`, { name })).message : { enabled: 1, api_version: "2026-07" };
+		const values = name ? (await frappe.call(`${API}.get_store`, { name })).message : { enabled: 1, api_version: "2026-10" };
 		this.wizard = new SetupWizard(this, name, values);
 	}
 

@@ -37,7 +37,7 @@ def make_settings(**changes):
         "doctype": "Shopify Integration Settings",
         "shop_name": "_test-shop",
         "enabled": 1,
-        "api_version": "2026-07",
+        "api_version": "2026-10",
         "access_token": "test-token",
         "company": COMPANY,
         "marketplace": MARKETPLACE,

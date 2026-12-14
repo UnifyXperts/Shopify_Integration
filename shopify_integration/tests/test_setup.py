@@ -115,13 +115,13 @@ class TestSetup(ShopifyTestCase):
         with patch.object(
             setup, "execute_graphql", return_value=shop_response("read_orders", "read_inventory")
         ):
-            result = setup.test_connection({"api_version": "2026-07", "sync_stock": 1}, self.settings.name)
+            result = setup.test_connection({"api_version": "2026-10", "sync_stock": 1}, self.settings.name)
 
         self.assertEqual(result["shop"], "Test Shop")
         self.assertEqual(result["missing_scopes"], ["write_inventory", "read_locations"])
 
     def test_connection_needs_a_token_for_a_new_store(self):
-        values = {"shop_name": "new-shop", "api_version": "2026-07", "access_token": setup.MASK}
+        values = {"shop_name": "new-shop", "api_version": "2026-10", "access_token": setup.MASK}
 
         self.assertRaises(frappe.ValidationError, setup.test_connection, values)
 
@@ -144,6 +144,6 @@ class TestSetup(ShopifyTestCase):
     def test_locations_are_given_by_number(self):
         response = {"data": {"locations": {"nodes": [{"id": "gid://shopify/Location/77", "name": "Main"}]}}}
         with patch.object(setup, "execute_graphql", return_value=response):
-            locations = setup.get_locations({"api_version": "2026-07"}, self.settings.name)
+            locations = setup.get_locations({"api_version": "2026-10"}, self.settings.name)
 
         self.assertEqual(locations, [{"location_id": "77", "name": "Main"}])
