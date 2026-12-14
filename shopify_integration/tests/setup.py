@@ -27,8 +27,14 @@ def before_tests():
 
 
 def make_company() -> None:
-    """Finish the setup wizard. It makes the company with its warehouses, accounts, groups and price lists."""
+    """Finish the setup wizard. It makes the company with its warehouses, accounts, groups and price lists.
+
+    A site that is set up already skips the wizard, so it gets only the company.
+    """
     if frappe.db.exists("Company", COMPANY):
+        return
+    if frappe.is_setup_complete():
+        make_company_record()
         return
 
     from frappe.desk.page.setup_wizard.setup_wizard import setup_complete
@@ -51,6 +57,19 @@ def make_company() -> None:
             "domain": "Manufacturing",
         }
     )
+
+
+def make_company_record() -> None:
+    """The company makes its chart of accounts and its default warehouses when it is inserted."""
+    frappe.get_doc(
+        doctype="Company",
+        company_name=COMPANY,
+        abbr="TSC",
+        default_currency="USD",
+        country="United States",
+        create_chart_of_accounts_based_on="Standard Template",
+        chart_of_accounts="Standard with Numbers",
+    ).insert(ignore_permissions=True)
 
 
 def make_marketplace() -> None:
