@@ -4,6 +4,8 @@ Shopify Integration connects a Shopify store to ERPNext. It copies the Shopify o
 
 By default, the app does only that. It makes no Item, Account or Warehouse, and it does no accounting. Each other feature is an option in **Shopify Integration Settings**, and is off until you turn it on.
 
+Frappe's [ecommerce_integrations](https://github.com/frappe/ecommerce_integrations) app also connects Shopify. Use this app when you want a small default that only syncs orders and tracking, and adds other features one option at a time.
+
 ## Key Features
 
 - **Order sync**: every 10 minutes, each new Shopify order becomes a submitted Sales Order, with its items, tax, shipping, customer and addresses.
@@ -60,10 +62,14 @@ pre-commit install
 pre-commit run --all-files
 ```
 
-Pull requests go to `develop`. The title starts with a conventional commit type, such as `feat:` or `fix:`. A release from `version-16` reads these types: `fix:` gives a patch version, and `feat:` gives a minor version.
+Pull requests go to `develop`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the steps and the rules.
+
+To report a security problem, see [SECURITY.md](SECURITY.md). Do not open a public issue for it.
 
 ## License
 
 MIT. See [license.txt](license.txt).
+
+This project is not affiliated with or endorsed by Shopify Inc. Shopify is a trademark of Shopify Inc.
 
 Maintained by UnifyXperts, support@unifyxperts.com.
