@@ -44,7 +44,7 @@ class TestSync(ShopifyTestCase):
         self.assertEqual(orders, [first, second])
         first_call, second_call = graphql.call_args_list
         self.assertEqual(
-            first_call.args[1]["order_query"], "(created_at:>2026-10-01) AND (-status:CANCELLED)"
+            first_call.args[1]["order_query"], "(created_at:>=2026-10-01) AND (-status:CANCELLED)"
         )
         self.assertNotIn("after", first_call.args[1])
         self.assertEqual(second_call.args[1]["after"], "cursor-1")
