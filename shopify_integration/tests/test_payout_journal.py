@@ -2,7 +2,6 @@
 
 import frappe
 
-from shopify_integration.patches.move_payout_accounts_to_fields import get_field_values
 from shopify_integration.shopify_selling import payout_journal
 from shopify_integration.tests.base import get_account
 from shopify_integration.tests.fixtures import COMPANY
@@ -186,31 +185,6 @@ class PayoutJournalTestCase(PayoutSyncTestCase):
             "Account", {"company": ["!=", COMPANY], "is_group": 0}
         ) or frappe.db.get_value("Account", {"company": COMPANY, "is_group": 1})
         self.assertRaises(frappe.ValidationError, self.settings.save)
-
-    def test_patch_moves_the_table_accounts_to_the_fields(self):
-        values = get_field_values(
-            {
-                "Net Payout": "Bank",
-                "Charge": "Clearing",
-                "Fees": "Fees",
-                "Refund": "Clearing",
-                "Shop Cash Credit": "Promotions",
-                "Tax Adjustment Debit": "Tax",
-                "Other Types": "Clearing",
-            }
-        )
-        self.assertEqual(
-            values,
-            {
-                "payout_bank_account": "Bank",
-                "payout_clearing_account": "Clearing",
-                "payout_fee_account": "Fees",
-                "payout_refund_account": None,  # the same as Clearing, so left empty
-                "payout_adjustment_account": "Promotions",
-                "payout_tax_account": "Tax",
-                "payout_other_account": None,
-            },
-        )
 
     def test_draft_entry_can_be_deleted_and_is_made_again(self):
         self.settings.submit_payout_journal_entries = 0

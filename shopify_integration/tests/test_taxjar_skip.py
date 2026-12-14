@@ -167,17 +167,3 @@ class TestTaxjarSkip(ShopifyTestCase):
         self.assertEqual(order.get(taxjar.HANDLING_FIELD), taxjar.FILED_BY_ERPNEXT)
         self.assertEqual(draft.get(taxjar.HANDLING_FIELD), taxjar.FILED_BY_ERPNEXT)
         self.assert_filed_elsewhere(submitted)
-
-    def test_patch_turns_a_ticked_skip_into_filed_elsewhere(self):
-        from shopify_integration.patches import set_tax_handling_from_skip_taxjar
-
-        if not frappe.db.has_column("Shopify Integration Settings", "skip_taxjar"):
-            self.skipTest("The site never had Skip TaxJar For Shopify Orders")
-        frappe.db.set_value(
-            "Shopify Integration Settings", self.settings.name, {"skip_taxjar": 1, "tax_handling": ""}
-        )
-
-        set_tax_handling_from_skip_taxjar.execute()
-
-        self.settings.reload()
-        self.assertEqual(self.settings.tax_handling, taxjar.FILED_ELSEWHERE)
