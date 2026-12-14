@@ -34,16 +34,16 @@ Then open the **Shopify Setup** page to connect a store.
 
 ## Documentation
 
-The user guide is in [docs/wiki](docs/wiki):
+The user guide is in the [wiki](https://github.com/UnifyXperts/Shopify_Integration/wiki):
 
-- [Connect a Shopify Store](docs/wiki/shopify-setup.md)
-- [Shopify Integration Settings](docs/wiki/shopify-integration-settings.md)
-- [Shopify Orders](docs/wiki/shopify-orders.md)
-- [Shopify Shipping Methods](docs/wiki/shopify-shipping-methods.md)
-- [Shopify Payments and Invoices](docs/wiki/shopify-payments-and-invoices.md)
-- [Shopify Stock Sync and Locations](docs/wiki/shopify-stock-sync-and-locations.md)
-- [Shopify Payouts](docs/wiki/shopify-payouts.md)
-- [Shopify Shipment Tracking](docs/wiki/shopify-shipment-tracking.md)
+- [Connect a Shopify Store](https://github.com/UnifyXperts/Shopify_Integration/wiki/Connect-a-Shopify-Store)
+- [Shopify Integration Settings](https://github.com/UnifyXperts/Shopify_Integration/wiki/Shopify-Integration-Settings)
+- [Shopify Orders](https://github.com/UnifyXperts/Shopify_Integration/wiki/Shopify-Orders)
+- [Shopify Shipping Methods](https://github.com/UnifyXperts/Shopify_Integration/wiki/Shopify-Shipping-Methods)
+- [Shopify Payments and Invoices](https://github.com/UnifyXperts/Shopify_Integration/wiki/Shopify-Payments-and-Invoices)
+- [Shopify Stock Sync and Locations](https://github.com/UnifyXperts/Shopify_Integration/wiki/Shopify-Stock-Sync-and-Locations)
+- [Shopify Payouts](https://github.com/UnifyXperts/Shopify_Integration/wiki/Shopify-Payouts)
+- [Shopify Shipment Tracking](https://github.com/UnifyXperts/Shopify_Integration/wiki/Shopify-Shipment-Tracking)
 
 ## Development
 
