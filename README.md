@@ -5,7 +5,7 @@
     <h2>Shopify Integration for ERPNext</h2>
     <p>Sync Shopify orders to ERPNext, and send shipment tracking back to Shopify.</p>
 
-[![CI](https://github.com/UnifyXperts/Shopify_Integration/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/UnifyXperts/Shopify_Integration/actions/workflows/ci.yml)
+[![CI](https://github.com/UnifyXperts/Shopify_Integration/actions/workflows/ci.yml/badge.svg?branch=version-16&event=push)](https://github.com/UnifyXperts/Shopify_Integration/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/UnifyXperts/Shopify_Integration)](https://github.com/UnifyXperts/Shopify_Integration/releases)
 [![License: GPL v3](https://img.shields.io/badge/License-GPL_v3-blue.svg)](license.txt)
 
