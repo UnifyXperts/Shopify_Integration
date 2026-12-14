@@ -11,14 +11,7 @@ from shopify_integration.shopify_selling.shipping_methods import normalize
 class ShopifyShippingMethod(Document):
     def validate(self):
         self.delivery_method = (self.delivery_method or "").strip()
-        self.ship_via = (self.ship_via or "").strip() or self.shipping_service
-        if not self.ship_via:
-            frappe.throw(
-                _(
-                    "Select a Shipping Service. For a method that is shipped without EasyPost, "
-                    "such as Local Pickup, enter the Ship Via text."
-                )
-            )
+        self.ship_via = (self.ship_via or "").strip()
         if self.enabled:
             self.validate_unique()
 

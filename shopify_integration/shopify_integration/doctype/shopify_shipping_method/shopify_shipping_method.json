@@ -10,12 +10,11 @@
   "ship_to_country",
   "enabled",
   "column_break_target",
-  "shipping_service",
   "ship_via"
  ],
  "fields": [
   {
-   "description": "The name that the customer chose at the Shopify checkout, for example FedEx Ground or FREE SHIPPING - Over $74. The case and the ® sign do not matter.",
+   "description": "The name that the customer chose at the Shopify checkout, for example FedEx Ground or FREE SHIPPING - Over $74. The case and the \u00ae sign do not matter.",
    "fieldname": "delivery_method",
    "fieldtype": "Data",
    "in_list_view": 1,
@@ -45,24 +44,17 @@
    "fieldtype": "Column Break"
   },
   {
-   "description": "The service that EasyPost buys for the Shipment. Leave empty for a method that is shipped without EasyPost, such as Local Pickup.",
-   "fieldname": "shipping_service",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Shipping Service",
-   "options": "Parcel Service Type"
-  },
-  {
-   "description": "The text on the Sales Order, the Delivery Note and the Shipment. Empty gives the Shipping Service.",
+   "description": "The text on the Sales Order, the Delivery Note and the Shipment, for example FedEx Ground or Local Pickup.",
    "fieldname": "ship_via",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Ship Via"
+   "label": "Ship Via",
+   "reqd": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-23 13:00:00.000000",
+ "modified": "2026-12-14 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Shopify Integration",
  "name": "Shopify Shipping Method",

@@ -629,7 +629,7 @@
    "columns": 0,
    "default": null,
    "depends_on": null,
-   "description": "What the delivery method means here. For a method without a Shipping Service, such as Local Pickup, it tells the shipping team to ship it outside EasyPost.",
+   "description": "What the delivery method means here, from the Shopify Shipping Method list. It tells the shipping team how to ship the order, for example Local Pickup.",
    "dt": "Sales Order",
    "fetch_from": null,
    "fetch_if_empty": 0,

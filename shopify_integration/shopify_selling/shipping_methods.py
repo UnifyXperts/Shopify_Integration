@@ -3,9 +3,8 @@ The delivery method of a Shopify order, and the shipping method that it maps to.
 
 The customer chooses a delivery method at the Shopify checkout, for example "FedEx Ground" or
 "FREE SHIPPING - Over $74". The Shopify Shipping Method list says what each one means in ERPNext:
-the EasyPost Shipping Service of the Shipment, and the Ship Via text for the methods that are
-shipped without EasyPost, such as Local Pickup. A method with a Ship-to Country is used for that
-country only, and before a method for all countries.
+the Ship Via text, for example FedEx Ground or Local Pickup. A method with a Ship-to Country is used
+for that country only, and before a method for all countries.
 
 When Require Shipping Method Mapping is selected in the settings, an order with a delivery method that
 has no row is not imported. It is imported when a user adds the row.
@@ -36,9 +35,6 @@ def set_shipping_method(order, settings, data: dict) -> None:
         return
 
     order.custom_ship_via = method.ship_via
-    # The EasyPost app gives this field. A site without it keeps only the text.
-    if method.shipping_service and order.meta.has_field("shipping_service"):
-        order.shipping_service = method.shipping_service
 
 
 def copy_to_shipment(shipment, method: str | None = None) -> None:
@@ -61,7 +57,7 @@ def find_shipping_method(title: str, country: str | None) -> frappe._dict | None
         for row in frappe.get_all(
             METHOD,
             {"enabled": 1},
-            ["delivery_method", "ship_to_country", "shipping_service", "ship_via"],
+            ["delivery_method", "ship_to_country", "ship_via"],
             order_by="creation",
         )
         if normalize(row.delivery_method) == key

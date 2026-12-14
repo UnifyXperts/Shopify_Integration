@@ -16,28 +16,16 @@ from shopify_integration.tests.base import ShopifyTestCase, make_stock_item
 from shopify_integration.tests.fixtures import make_shopify_delivery_note
 
 SKU = "_Test Shopify Shipping Item"
-CARRIER = "_Test Shopify Carrier"
+GROUND = "FedEx Ground"
 LTL = "Customer Account LTL Shipment"
 LABEL = "Shopify Shipping Label"
 
 
-def make_service(service: str) -> str:
-    """A Parcel Service Type of the EasyPost app. Returns its name."""
-    if not frappe.db.exists("Parcel Service", CARRIER):
-        frappe.get_doc(doctype="Parcel Service", parcel_service_name=CARRIER).insert()
-    name = f"{CARRIER} - {service}"
-    if not frappe.db.exists("Parcel Service Type", name):
-        frappe.get_doc(
-            doctype="Parcel Service Type", parcel_service=CARRIER, parcel_service_type=service
-        ).insert()
-    return name
-
-
-def make_method(delivery_method: str, shipping_service: str | None = None, **values):
+def make_method(delivery_method: str, ship_via: str | None = GROUND, **values):
     return frappe.get_doc(
         doctype="Shopify Shipping Method",
         delivery_method=delivery_method,
-        shipping_service=shipping_service,
+        ship_via=ship_via,
         **values,
     ).insert()
 
@@ -64,7 +52,6 @@ class ShippingMethodTestCase(ShopifyTestCase):
     def setUp(self):
         super().setUp()
         make_stock_item(SKU)
-        self.service = make_service("Ground")
         self.settings.require_shipping_method_mapping = 1
 
     def import_order(self, number: int, title: str | None, country: str = "United States") -> None:
@@ -76,24 +63,14 @@ class ShippingMethodTestCase(ShopifyTestCase):
 
 
 class TestShippingMethodOfAnOrder(ShippingMethodTestCase):
-    def test_a_mapped_method_sets_the_ship_via_and_the_shipping_service(self):
-        make_method("FedEx Ground", self.service)
+    def test_a_mapped_method_sets_the_ship_via(self):
+        make_method("FedEx Ground")
 
         self.import_order(8301, "FedEx Ground®")  # Shopify writes the registered mark
 
         order = self.get_order(8301)
         self.assertEqual(order.custom_shopify_delivery_method, "FedEx Ground®")
-        self.assertEqual(order.custom_ship_via, self.service)
-        self.assertEqual(order.shipping_service, self.service)
-
-    def test_a_method_without_a_shipping_service_gives_only_the_text(self):
-        make_method("Freight", ship_via=LTL)
-
-        self.import_order(8302, "Freight")
-
-        order = self.get_order(8302)
-        self.assertEqual(order.custom_ship_via, LTL)
-        self.assertFalse(order.shipping_service)
+        self.assertEqual(order.custom_ship_via, GROUND)
 
     def test_the_row_of_the_country_comes_before_the_row_for_all_countries(self):
         make_method("Worldwide", ship_via=LTL)
@@ -119,7 +96,7 @@ class TestShippingMethodOfAnOrder(ShippingMethodTestCase):
         self.assertIsNone(self.get_order(8305))  # no row for this order, and the mapping is required
 
     def test_a_disabled_row_is_not_used(self):
-        make_method("FedEx Ground", self.service, enabled=0)
+        make_method("FedEx Ground", enabled=0)
 
         self.import_order(8306, "FedEx Ground")
 
@@ -166,14 +143,13 @@ class TestRequiredMapping(ShippingMethodTestCase):
 
 class TestShippingMethodOnTheDocuments(ShippingMethodTestCase):
     def test_the_delivery_note_gets_the_method_of_the_sales_order(self):
-        make_method("FedEx Ground", self.service)
+        make_method("FedEx Ground")
         self.import_order(8321, "FedEx Ground")
 
         delivery_note = make_delivery_note(self.get_order(8321).name)
 
         self.assertEqual(delivery_note.custom_shopify_delivery_method, "FedEx Ground")
-        self.assertEqual(delivery_note.custom_ship_via, self.service)
-        self.assertEqual(delivery_note.shipping_service, self.service)
+        self.assertEqual(delivery_note.custom_ship_via, GROUND)
 
     def test_the_shipment_gets_the_method_of_its_delivery_note(self):
         delivery_note = make_shopify_delivery_note(8322, {1: 1})
@@ -203,10 +179,10 @@ class TestShippingMethodOnTheDocuments(ShippingMethodTestCase):
 
 
 class TestShopifyShippingMethod(ShippingMethodTestCase):
-    def test_ship_via_is_the_shipping_service_when_it_is_empty(self):
-        method = make_method("FedEx Ground", self.service)
+    def test_ship_via_is_saved_without_extra_spaces(self):
+        method = make_method("FedEx Ground", ship_via="  FedEx Ground ")
 
-        self.assertEqual(method.ship_via, self.service)
+        self.assertEqual(method.ship_via, GROUND)
 
     def test_the_country_stays_empty_when_none_is_given(self):
         method = make_method(
@@ -215,15 +191,15 @@ class TestShopifyShippingMethod(ShippingMethodTestCase):
 
         self.assertFalse(method.ship_to_country)
 
-    def test_a_row_needs_a_shipping_service_or_a_ship_via(self):
-        with self.assertRaisesRegex(frappe.ValidationError, "Select a Shipping Service"):
-            make_method("Freight")
+    def test_a_row_needs_a_ship_via(self):
+        with self.assertRaises(frappe.MandatoryError):
+            make_method("Freight", ship_via="  ")
 
     def test_two_enabled_rows_for_one_method_and_country_are_refused(self):
-        make_method("Free Shipping", self.service)
+        make_method("Free Shipping")
 
         with self.assertRaisesRegex(frappe.ValidationError, "enabled row for"):
-            make_method("FREE  SHIPPING®", self.service)
+            make_method("FREE  SHIPPING®")
 
     def test_one_method_can_have_a_row_for_each_country_and_a_disabled_row(self):
         make_method("Worldwide", ship_via=LTL)
