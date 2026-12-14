@@ -1,9 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Shopify Integration">
-	<rect width="32" height="32" rx="7.5" fill="#2F54EB"/>
-	<g transform="translate(4 4)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-		<path d="M12 7L16.4 9.5L12 12L7.6 9.5Z" fill="#fff" fill-opacity="0.35" stroke="none"/>
-		<path d="M12 7L16.4 9.5L16.4 14.5L12 17L7.6 14.5L7.6 9.5Z"/>
-		<path d="M7.6 9.5L12 12L16.4 9.5M12 12V17"/>
-		<path d="M3.2 13.87A9 9 0 0 1 17.54 4.91M17.09 2.35L17.54 4.91L14.95 5.09M20.8 10.13A9 9 0 0 1 6.46 19.09M6.91 21.65L6.46 19.09L9.05 18.91"/>
+	<rect width="32" height="32" rx="7.5" fill="#4C8A3D"/>
+	<g transform="translate(4 3.6)" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+		<path d="M6.6 8.5H17.4L18.9 18.95A1.6 1.6 0 0 1 17.32 20.8H6.68A1.6 1.6 0 0 1 5.1 18.95Z"/>
+		<path d="M9.25 8.5V7a2.75 2.75 0 0 1 5.5 0V8.5"/>
+		<path d="M8.9 12.9H15.1M13.4 11.2L15.1 12.9L13.4 14.6M15.1 16.7H8.9M10.6 15L8.9 16.7L10.6 18.4" stroke-width="1.5"/>
 	</g>
 </svg>

@@ -1,6 +1,6 @@
 <!-- Module icons of the Shopify Integration, in the two forms the desk uses, as the ERPNext and Frappe
-     module icons are drawn. The mark is the app's own: a parcel inside a two-arrow sync loop, for orders
-     that come in and tracking that goes back. It is the mark of public/images/logo.svg.
+     module icons are drawn. The mark is the app's own: a shopping bag with two opposite arrows inside, for
+     the sync between the store and ERPNext. It is not the Shopify logo. It is the mark of public/images/logo.svg.
 
      The dock draws the soft icon. It takes the colour of its holder and is painted by the soft-icon
      classes in Frappe's common/icons.scss: lines in the holder colour, a soft-body tint and a soft-accent.
@@ -18,18 +18,17 @@
 		}
 	</style>
 
-	<!-- Soft: the loop and the parcel edges as lines, the parcel tinted, and its lid as the accent. -->
+	<!-- Soft: the bag tinted, its handle and the arrows as lines. -->
 	<symbol id="icon-shopify-soft" viewBox="0 0 24 24" class="soft-icon">
-		<path class="soft-body" d="M12 7L16.4 9.5L16.4 14.5L12 17L7.6 14.5L7.6 9.5Z"/>
-		<path class="soft-accent" d="M12 7L16.4 9.5L12 12L7.6 9.5Z"/>
-		<path d="M7.6 9.5L12 12L16.4 9.5M12 12V17"/>
-		<path d="M3.2 13.87A9 9 0 0 1 17.54 4.91M17.09 2.35L17.54 4.91L14.95 5.09M20.8 10.13A9 9 0 0 1 6.46 19.09M6.91 21.65L6.46 19.09L9.05 18.91"/>
+		<path class="soft-body" d="M6.6 8.5H17.4L18.9 18.95A1.6 1.6 0 0 1 17.32 20.8H6.68A1.6 1.6 0 0 1 5.1 18.95Z"/>
+		<path d="M9.25 8.5V7a2.75 2.75 0 0 1 5.5 0V8.5"/>
+		<path d="M8.9 12.9H15.1M13.4 11.2L15.1 12.9L13.4 14.6M15.1 16.7H8.9M10.6 15L8.9 16.7L10.6 18.4"/>
 	</symbol>
 
-	<!-- Dual-tone: the same mark, for the sidebar header. The lines are dark and the parcel is light. -->
+	<!-- Dual-tone: the same mark, for the sidebar header. The lines are dark and the bag is light. -->
 	<symbol id="icon-shopify-duotone" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-		<path style="stroke: var(--duotone-dark, light-dark(var(--ink-gray-5), var(--ink-gray-6)))" d="M3.2 13.87A9 9 0 0 1 17.54 4.91M17.09 2.35L17.54 4.91L14.95 5.09M20.8 10.13A9 9 0 0 1 6.46 19.09M6.91 21.65L6.46 19.09L9.05 18.91"/>
-		<path style="fill: var(--duotone-light, var(--ink-gray-3)); stroke: var(--duotone-dark, light-dark(var(--ink-gray-5), var(--ink-gray-6)))" d="M12 7L16.4 9.5L16.4 14.5L12 17L7.6 14.5L7.6 9.5Z"/>
-		<path style="stroke: var(--duotone-dark, light-dark(var(--ink-gray-5), var(--ink-gray-6)))" d="M7.6 9.5L12 12L16.4 9.5M12 12V17"/>
+		<path style="fill: var(--duotone-light, var(--ink-gray-3)); stroke: var(--duotone-dark, light-dark(var(--ink-gray-5), var(--ink-gray-6)))" d="M6.6 8.5H17.4L18.9 18.95A1.6 1.6 0 0 1 17.32 20.8H6.68A1.6 1.6 0 0 1 5.1 18.95Z"/>
+		<path style="stroke: var(--duotone-dark, light-dark(var(--ink-gray-5), var(--ink-gray-6)))" d="M9.25 8.5V7a2.75 2.75 0 0 1 5.5 0V8.5"/>
+		<path style="stroke: var(--duotone-dark, light-dark(var(--ink-gray-5), var(--ink-gray-6)))" stroke-width="1.5" d="M8.9 12.9H15.1M13.4 11.2L15.1 12.9L13.4 14.6M15.1 16.7H8.9M10.6 15L8.9 16.7L10.6 18.4"/>
 	</symbol>
 </svg>
