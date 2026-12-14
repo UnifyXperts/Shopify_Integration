@@ -1,10 +1,9 @@
 [pre_model_sync]
-# Patches added in this section will be executed before doctypes are migrated
-# Read docs to understand patches: https://docs.frappe.io/framework/user/en/database-migrations
+shopify_integration.patches.migrate_settings_for_order_sync
+shopify_integration.patches.move_payout_accounts_to_fields
 
 [post_model_sync]
-# Patches added in this section will be executed after doctypes are migrated
-
-[post_fixture_sync]
-# Patches added in this section will be executed after fixtures and customizations
-# (Custom Field, Property Setter, etc) are synced
+shopify_integration.patches.skip_shipments_before_tracking_sync
+shopify_integration.patches.add_default_payout_rows
+shopify_integration.patches.make_shopify_ship_to_addresses_shipping
+shopify_integration.patches.set_tax_handling_from_skip_taxjar

@@ -1,0 +1,77 @@
+{
+ "actions": [],
+ "creation": "2026-10-12 20:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "warehouse",
+  "location_id",
+  "location_name",
+  "sync_stock",
+  "stock_quantity",
+  "stock_buffer"
+ ],
+ "fields": [
+  {
+   "fieldname": "warehouse",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Warehouse",
+   "options": "Warehouse",
+   "reqd": 1
+  },
+  {
+   "description": "Filled by Get Shopify Locations. Or the number at the end of the location address in Shopify, for example 78901234567.",
+   "fieldname": "location_id",
+   "fieldtype": "Data",
+   "label": "Shopify Location ID",
+   "reqd": 1
+  },
+  {
+   "description": "The name of the location in Shopify. Get Shopify Locations fills it.",
+   "fieldname": "location_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Shopify Location",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "description": "Include this warehouse in the stock sync. A group warehouse includes the warehouses below it. Off until you select it.",
+   "fieldname": "sync_stock",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Sync Stock"
+  },
+  {
+   "default": "Actual Qty",
+   "description": "The number that Shopify gets. Actual Qty and Actual Qty - Reserved Stock set the on hand quantity in Shopify. Projected Qty also counts the orders and receipts that are due, so it sets the available quantity in Shopify instead. Actual Qty - Reserved Stock keeps back the stock held by Stock Reservation Entries. Rows that share a location must all use Projected Qty, or none of them.",
+   "fieldname": "stock_quantity",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Stock Quantity",
+   "options": "Actual Qty\nProjected Qty\nActual Qty - Reserved Stock"
+  },
+  {
+   "default": "0",
+   "description": "Units to keep back from Shopify. Shopify gets the stock of the warehouse minus this number, but not less than 0.",
+   "fieldname": "stock_buffer",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Stock Buffer"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-11-18 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Shopify Integration",
+ "name": "Shopify Location Mapping",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

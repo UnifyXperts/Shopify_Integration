@@ -1,105 +1,166 @@
+# Checks each pull request to develop and version-16. Make these checks required in the branch rules,
+# so that a pull request can only merge when they pass.
 name: CI
 
 on:
-  push:
-    branches:
-      - version-16
   pull_request:
+    branches: [develop, version-16]
+    types: [opened, edited, synchronize, reopened]
+  # No push trigger: develop is the head of the release pull request, so a push to develop would run
+  # the same checks a second time. Each change reaches develop through a pull request that ran them.
+  workflow_dispatch:
 
 concurrency:
-  group: version-16-shopify_integration-${{ github.event.number }}
+  # A title edit checks only the title. It has its own group, so it does not cancel running tests.
+  group: ci-${{ github.event.pull_request.number || github.ref }}-${{ github.event.action == 'edited' && 'title' || 'code' }}
   cancel-in-progress: true
 
-jobs:
-  tests:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-    name: Server
+permissions:
+  contents: read
 
+jobs:
+  linters:
+    name: Linters
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      # The hooks and their versions are in .pre-commit-config.yaml: ruff, ruff format, JSON, YAML and more.
+      - name: Run the pre-commit hooks
+        uses: pre-commit/action@v3.0.1
+
+  semgrep:
+    name: Semgrep
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Get the Frappe rules
+        run: git clone --depth 1 https://github.com/frappe/semgrep-rules.git ../frappe-semgrep-rules
+
+      - name: Install semgrep
+        run: pip install semgrep
+
+      - name: Run semgrep
+        run: semgrep scan --metrics=off --error --config ../frappe-semgrep-rules/rules --config r/python.lang.correctness
+
+  pr-title:
+    name: Pull request title
+    if: github.event_name == 'pull_request' && github.head_ref != 'develop'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    steps:
+      # The release reads these prefixes: fix: gives a patch version and feat: gives a minor version.
+      # The release pull request from develop is not checked. Its title is made from its commits.
+      - uses: amannn/action-semantic-pull-request@v5.5.3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            perf
+            refactor
+            docs
+            style
+            test
+            build
+            ci
+            chore
+            revert
+
+  tests:
+    name: Server tests
+    if: github.event.action != 'edited'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
     services:
-      redis-cache:
-        image: redis:alpine
-        ports:
-          - 13000:6379
-      redis-queue:
-        image: redis:alpine
-        ports:
-          - 11000:6379
       mariadb:
         image: mariadb:11.8
         env:
-          MYSQL_ROOT_PASSWORD: root
+          MARIADB_ROOT_PASSWORD: root
         ports:
           - 3306:3306
-        options: --health-cmd="mariadb-admin ping" --health-interval=5s --health-timeout=2s --health-retries=3
-
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=30
     steps:
-      - name: Clone
-        uses: actions/checkout@v6
-
-      - name: Find tests
-        run: |
-          echo "Finding tests"
-          grep -rn "def test" > /dev/null
-
-      - name: Setup Python
-        uses: actions/setup-python@v6
+      - uses: actions/checkout@v4
         with:
-          python-version: '3.14'
+          path: shopify_integration
 
-      - name: Setup Node
-        uses: actions/setup-node@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
-          check-latest: true
 
-      - name: Cache pip
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-${{ hashFiles('**/*requirements.txt', '**/pyproject.toml', '**/setup.py', '**/setup.cfg') }}
-          restore-keys: |
-            ${{ runner.os }}-pip-
-            ${{ runner.os }}-
-
-      - name: Get yarn cache directory path
-        id: yarn-cache-dir-path
-        run: 'echo "dir=$(yarn cache dir)" >> $GITHUB_OUTPUT'
-
-      - uses: actions/cache@v4
-        id: yarn-cache
-        with:
-          path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
-          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-yarn-
-
-      - name: Install MariaDB Client
+      - name: Install the system packages
         run: |
-          sudo apt update
-          sudo apt-get install mariadb-client
-
-      - name: Setup
-        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends redis-server libcups2-dev mariadb-client
           pip install frappe-bench
-          bench init --skip-redis-config-generation --skip-assets --python "$(which python)" ~/frappe-bench
 
-      - name: Install
-        working-directory: /home/runner/frappe-bench
+      # marketplace-pp and easypost_integration are private repositories. The release app gives a token that can read them.
+      - name: Get a token that can read the private apps
+        id: app-token
+        uses: actions/create-github-app-token@v1.11.0
+        with:
+          app-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: UnifyXperts
+          repositories: |
+            marketplace-pp
+            easypost_integration
+
+      - name: Set up the bench
+        env:
+          TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
-          bench get-app shopify_integration $GITHUB_WORKSPACE
+          bench init --skip-assets --frappe-branch version-16 --python "$(which python)" ~/frappe-bench
+          cd ~/frappe-bench
+          sed -i -e 's/^watch:/# watch:/' -e 's/^schedule:/# schedule:/' -e 's/^socketio:/# socketio:/' Procfile
+
+          bench get-app --skip-assets erpnext --branch version-16
+          # Clone outside the bench, then remove the token from the remote URL.
+          git clone --depth 1 --branch version-16 \
+            "https://x-access-token:${TOKEN}@github.com/UnifyXperts/marketplace-pp.git" ~/marketplace
+          git -C ~/marketplace remote set-url origin https://github.com/UnifyXperts/marketplace-pp.git
+          bench get-app --skip-assets ~/marketplace
+          git clone --depth 1 --branch develop \
+            "https://x-access-token:${TOKEN}@github.com/UnifyXperts/easypost_integration.git" ~/easypost
+          git -C ~/easypost remote set-url origin https://github.com/UnifyXperts/easypost_integration.git
+          bench get-app --skip-assets ~/easypost
+          bench get-app --skip-assets "${GITHUB_WORKSPACE}/shopify_integration"
           bench setup requirements --dev
-          bench new-site --db-root-password root --admin-password admin test_site
-          bench --site test_site install-app shopify_integration
-          bench build
-        env:
-          CI: 'Yes'
 
-      - name: Run Tests
-        working-directory: /home/runner/frappe-bench
+      - name: Make the test site
         run: |
+          cd ~/frappe-bench
+          bench start > ~/bench_start.log 2>&1 &
+          sleep 5
+          bench new-site test_site \
+            --db-root-password root --admin-password admin \
+            --db-host 127.0.0.1 --mariadb-user-host-login-scope='%'
+          bench --site test_site install-app erpnext marketplace easypost_integration shopify_integration
           bench --site test_site set-config allow_tests true
+
+      - name: Run the tests
+        run: |
+          cd ~/frappe-bench
           bench --site test_site run-tests --app shopify_integration
-        env:
-          TYPE: server
+
+      - name: Show the bench log
+        if: always()
+        run: cat ~/bench_start.log || true

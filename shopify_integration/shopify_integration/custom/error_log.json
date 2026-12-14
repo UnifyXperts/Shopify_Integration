@@ -1,0 +1,40 @@
+{
+ "custom_fields": [
+  {
+   "doctype": "Custom Field",
+   "dt": "Error Log",
+   "fieldname": "custom_error_hash",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "insert_after": "error",
+   "is_system_generated": 0,
+   "label": "Error Hash",
+   "module": "Shopify Integration",
+   "name": "Error Log-custom_error_hash",
+   "no_copy": 1,
+   "permlevel": 0,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "doctype": "Custom Field",
+   "dt": "Error Log",
+   "fieldname": "custom_skip_notification",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "insert_after": "custom_error_hash",
+   "is_system_generated": 0,
+   "label": "Skip Notification",
+   "module": "Shopify Integration",
+   "name": "Error Log-custom_skip_notification",
+   "no_copy": 1,
+   "permlevel": 0,
+   "read_only": 1
+  }
+ ],
+ "custom_perms": [],
+ "doctype": "Error Log",
+ "links": [],
+ "property_setters": [],
+ "sync_on_migrate": 1
+}

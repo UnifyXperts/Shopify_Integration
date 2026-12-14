@@ -1,0 +1,89 @@
+# The Shopify Payments payouts, the balance transactions of a payout, and how each order was paid.
+
+query Payouts($query: String!, $after: String) {
+  shopifyPaymentsAccount {
+    payouts(first: 50, after: $after, query: $query, sortKey: ISSUED_AT) {
+      nodes {
+        id
+        legacyResourceId
+        issuedAt
+        status
+        transactionType
+        externalTraceId
+        bankAccount {
+          bankName
+          accountNumberLastDigits
+        }
+        net {
+          amount
+          currencyCode
+        }
+        summary {
+          chargesGross { amount }
+          chargesFee { amount }
+          refundsFeeGross { amount }
+          refundsFee { amount }
+          adjustmentsGross { amount }
+          adjustmentsFee { amount }
+          reservedFundsGross { amount }
+          reservedFundsFee { amount }
+          retriedPayoutsGross { amount }
+          retriedPayoutsFee { amount }
+          advanceGross { amount }
+          advanceFees { amount }
+        }
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+    }
+  }
+}
+
+query PayoutTransactions($query: String!, $after: String) {
+  shopifyPaymentsAccount {
+    balanceTransactions(first: 100, after: $after, query: $query, hideTransfers: true) {
+      nodes {
+        id
+        type
+        test
+        transactionDate
+        sourceType
+        sourceOrderTransactionId
+        adjustmentReason
+        amount { amount }
+        fee { amount }
+        net { amount }
+        associatedOrder {
+          id
+          name
+        }
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+    }
+  }
+}
+
+query OrderPayments($ids: [ID!]!) {
+  nodes(ids: $ids) {
+    ... on Order {
+      transactions(first: 100) {
+        id
+        formattedGateway
+        paymentDetails {
+          __typename
+          ... on CardPaymentDetails {
+            company
+            number
+            paymentMethodName
+            wallet
+          }
+        }
+      }
+    }
+  }
+}

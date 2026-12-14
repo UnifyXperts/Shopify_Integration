@@ -1,0 +1,23 @@
+{
+ "custom_fields": [
+  {
+   "dt": "Journal Entry",
+   "fieldname": "shopify_payout",
+   "fieldtype": "Link",
+   "insert_after": "cheque_date",
+   "label": "Shopify Payout",
+   "module": "Shopify Integration",
+   "name": "Journal Entry-shopify_payout",
+   "no_copy": 1,
+   "options": "Shopify Payout",
+   "read_only": 1,
+   "search_index": 1,
+   "depends_on": "shopify_payout"
+  }
+ ],
+ "custom_perms": [],
+ "doctype": "Journal Entry",
+ "links": [],
+ "property_setters": [],
+ "sync_on_migrate": 1
+}

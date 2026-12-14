@@ -1,0 +1,171 @@
+# $extras, $payments and $duties switch on the fields of the optional features in the settings.
+
+query GetOrdersInfo(
+  $nos: Int
+  $order_query: String
+  $after: String
+  $extras: Boolean!
+  $payments: Boolean!
+  $duties: Boolean!
+) {
+  orders(first: $nos, query: $order_query, after: $after) {
+    edges {
+      node {
+        ...OrderFields
+      }
+    }
+    pageInfo {
+      endCursor
+      hasNextPage
+    }
+  }
+}
+
+query GetOrder($id: ID!, $extras: Boolean!, $payments: Boolean!, $duties: Boolean!) {
+  order(id: $id) {
+    ...OrderFields
+  }
+}
+
+fragment OrderFields on Order {
+  id
+  name
+  sourceName
+  displayFulfillmentStatus
+  createdAt
+  fullyPaid
+  poNumber
+  discountCodes
+  taxesIncluded
+  presentmentCurrencyCode
+  cartDiscountAmountSet {
+    ...Money
+  }
+  currentTaxLines {
+    title
+    rate
+    priceSet {
+      ...Money
+    }
+  }
+  currentTotalDutiesSet @include(if: $duties) {
+    ...Money
+  }
+  shippingLine {
+    title
+    originalPriceSet {
+      ...Money
+    }
+    discountedPriceSet {
+      ...Money
+    }
+  }
+  customer {
+    displayName
+    email
+    phone
+    companyContactProfiles @include(if: $extras) {
+      isMainContact
+      company {
+        id
+        name
+      }
+    }
+  }
+  lineItems(first: 250) {
+    edges {
+      node {
+        id
+        name
+        sku
+        currentQuantity
+        customAttributes {
+          key
+          value
+        }
+        discountedUnitPriceSet {
+          ...Money
+        }
+        # For Split Tax By Delivered Items: the tax of the line, over its ordered quantity.
+        taxLines {
+          priceSet {
+            ...Money
+          }
+        }
+        # For Split Discounts Across Items: the price before discounts, and each discount on the line.
+        quantity
+        originalUnitPriceSet {
+          ...Money
+        }
+        discountAllocations {
+          allocatedAmountSet {
+            ...Money
+          }
+        }
+      }
+    }
+  }
+  billingAddressMatchesShippingAddress
+  shippingAddress {
+    ...Address
+  }
+  billingAddress {
+    ...Address
+  }
+  tags @include(if: $extras)
+  totalWeight @include(if: $extras)
+  discountApplications(first: 20) @include(if: $extras) {
+    edges {
+      node {
+        __typename
+        ... on ManualDiscountApplication {
+          title
+          description
+        }
+      }
+    }
+  }
+  paymentTerms @include(if: $extras) {
+    paymentTermsName
+    paymentSchedules(first: 10) {
+      nodes {
+        dueAt
+      }
+    }
+  }
+  transactions @include(if: $payments) {
+    kind
+    status
+    gateway
+    createdAt
+    paymentId
+    amountSet {
+      ...Money
+    }
+  }
+}
+
+fragment Money on MoneyBag {
+  shopMoney {
+    amount
+    currencyCode
+  }
+  presentmentMoney {
+    amount
+    currencyCode
+  }
+}
+
+fragment Address on MailingAddress {
+  name
+  firstName
+  lastName
+  company
+  address1
+  address2
+  city
+  province
+  country
+  zip
+  phone
+}

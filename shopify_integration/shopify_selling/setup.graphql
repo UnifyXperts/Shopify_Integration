@@ -1,0 +1,20 @@
+query SetupShop {
+  shop {
+    name
+    currencyCode
+  }
+  currentAppInstallation {
+    accessScopes {
+      handle
+    }
+  }
+}
+
+query SetupLocations {
+  locations(first: 100, includeInactive: false) {
+    nodes {
+      id
+      name
+    }
+  }
+}

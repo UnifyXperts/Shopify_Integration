@@ -1,0 +1,355 @@
+{
+ "actions": [],
+ "autoname": "field:payout_id",
+ "creation": "2026-11-27 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "payout_id",
+  "shop",
+  "issued_at",
+  "status",
+  "column_break_main",
+  "transaction_type",
+  "currency",
+  "net_amount",
+  "external_trace_id",
+  "bank_account",
+  "transactions_from",
+  "transactions_to",
+  "shopify_url",
+  "shopify_id",
+  "summary_section",
+  "charges_gross",
+  "refunds_gross",
+  "adjustments_gross",
+  "reserved_funds_gross",
+  "retried_payouts_gross",
+  "advances_gross",
+  "total_gross",
+  "column_break_summary",
+  "charges_fee",
+  "refunds_fee",
+  "adjustments_fee",
+  "reserved_funds_fee",
+  "retried_payouts_fee",
+  "advances_fee",
+  "total_fee",
+  "journal_section",
+  "journal_entry",
+  "column_break_journal",
+  "journal_entry_error",
+  "journal_lines_section",
+  "journal_lines",
+  "transactions_section",
+  "transactions"
+ ],
+ "fields": [
+  {
+   "fieldname": "payout_id",
+   "fieldtype": "Data",
+   "label": "Payout ID",
+   "read_only": 1,
+   "unique": 1,
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "shop",
+   "fieldtype": "Link",
+   "label": "Shop",
+   "read_only": 1,
+   "options": "Shopify Integration Settings",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "issued_at",
+   "fieldtype": "Date",
+   "label": "Payout Date",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "read_only": 1,
+   "options": "\nScheduled\nIn Transit\nDeposited\nFailed\nCanceled",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "transaction_type",
+   "fieldtype": "Select",
+   "label": "Transaction Type",
+   "read_only": 1,
+   "options": "\nDeposit\nWithdrawal"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "read_only": 1,
+   "options": "Currency"
+  },
+  {
+   "fieldname": "net_amount",
+   "fieldtype": "Currency",
+   "label": "Net Amount",
+   "read_only": 1,
+   "options": "currency",
+   "in_list_view": 1,
+   "bold": 1,
+   "description": "The amount that Shopify sends to the bank. A withdrawal is taken from the bank."
+  },
+  {
+   "fieldname": "external_trace_id",
+   "fieldtype": "Data",
+   "label": "Bank Trace ID",
+   "read_only": 1,
+   "description": "The reference that the bank shows for the deposit, when Shopify has one."
+  },
+  {
+   "fieldname": "bank_account",
+   "fieldtype": "Data",
+   "label": "Bank Account",
+   "read_only": 1
+  },
+  {
+   "fieldname": "transactions_from",
+   "fieldtype": "Date",
+   "label": "Transactions From",
+   "read_only": 1
+  },
+  {
+   "fieldname": "transactions_to",
+   "fieldtype": "Date",
+   "label": "Transactions To",
+   "read_only": 1
+  },
+  {
+   "fieldname": "shopify_url",
+   "fieldtype": "Data",
+   "label": "Shopify Payout Page",
+   "read_only": 1,
+   "options": "URL"
+  },
+  {
+   "fieldname": "shopify_id",
+   "fieldtype": "Data",
+   "label": "Shopify ID",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "summary_section",
+   "fieldtype": "Section Break",
+   "label": "Summary",
+   "description": "The totals that Shopify gives for the payout. Marketplace sales tax and some credits are not among them. The Journal Entry uses the transactions, which have every type."
+  },
+  {
+   "fieldname": "charges_gross",
+   "fieldtype": "Currency",
+   "label": "Charges",
+   "read_only": 1,
+   "options": "currency"
+  },
+  {
+   "fieldname": "refunds_gross",
+   "fieldtype": "Currency",
+   "label": "Refunds",
+   "read_only": 1,
+   "options": "currency"
+  },
+  {
+   "fieldname": "adjustments_gross",
+   "fieldtype": "Currency",
+   "label": "Adjustments",
+   "read_only": 1,
+   "options": "currency"
+  },
+  {
+   "fieldname": "reserved_funds_gross",
+   "fieldtype": "Currency",
+   "label": "Reserved Funds",
+   "read_only": 1,
+   "options": "currency"
+  },
+  {
+   "fieldname": "retried_payouts_gross",
+   "fieldtype": "Currency",
+   "label": "Retried Payouts",
+   "read_only": 1,
+   "options": "currency"
+  },
+  {
+   "fieldname": "advances_gross",
+   "fieldtype": "Currency",
+   "label": "Advances",
+   "read_only": 1,
+   "options": "currency"
+  },
+  {
+   "fieldname": "total_gross",
+   "fieldtype": "Currency",
+   "label": "Total Gross",
+   "read_only": 1,
+   "options": "currency",
+   "bold": 1
+  },
+  {
+   "fieldname": "column_break_summary",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "charges_fee",
+   "fieldtype": "Currency",
+   "label": "Charge Fees",
+   "read_only": 1,
+   "options": "currency"
+  },
+  {
+   "fieldname": "refunds_fee",
+   "fieldtype": "Currency",
+   "label": "Refund Fees",
+   "read_only": 1,
+   "options": "currency"
+  },
+  {
+   "fieldname": "adjustments_fee",
+   "fieldtype": "Currency",
+   "label": "Adjustment Fees",
+   "read_only": 1,
+   "options": "currency"
+  },
+  {
+   "fieldname": "reserved_funds_fee",
+   "fieldtype": "Currency",
+   "label": "Reserved Funds Fees",
+   "read_only": 1,
+   "options": "currency"
+  },
+  {
+   "fieldname": "retried_payouts_fee",
+   "fieldtype": "Currency",
+   "label": "Retried Payout Fees",
+   "read_only": 1,
+   "options": "currency"
+  },
+  {
+   "fieldname": "advances_fee",
+   "fieldtype": "Currency",
+   "label": "Advance Fees",
+   "read_only": 1,
+   "options": "currency"
+  },
+  {
+   "fieldname": "total_fee",
+   "fieldtype": "Currency",
+   "label": "Total Fees",
+   "read_only": 1,
+   "options": "currency",
+   "bold": 1
+  },
+  {
+   "fieldname": "journal_section",
+   "fieldtype": "Section Break",
+   "label": "Journal Entry",
+   "description": "The lines of the payout page of Shopify, with the accounts of the Payouts tab of the settings."
+  },
+  {
+   "fieldname": "journal_entry",
+   "fieldtype": "Link",
+   "label": "Journal Entry",
+   "options": "Journal Entry",
+   "read_only": 1,
+   "no_copy": 1,
+   "search_index": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_journal",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "journal_entry_error",
+   "fieldtype": "Small Text",
+   "label": "Journal Entry Error",
+   "read_only": 1,
+   "no_copy": 1,
+   "depends_on": "journal_entry_error"
+  },
+  {
+   "fieldname": "journal_lines_section",
+   "fieldtype": "Section Break",
+   "label": "Journal Entry Lines"
+  },
+  {
+   "fieldname": "journal_lines",
+   "fieldtype": "Table",
+   "label": "Journal Entry Lines",
+   "options": "Shopify Payout Entry",
+   "read_only": 1
+  },
+  {
+   "fieldname": "transactions_section",
+   "fieldtype": "Section Break",
+   "label": "Transactions"
+  },
+  {
+   "fieldname": "transactions",
+   "fieldtype": "Table",
+   "label": "Transactions",
+   "options": "Shopify Payout Transaction",
+   "read_only": 1
+  }
+ ],
+ "in_create": 1,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-11-30 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Shopify Integration",
+ "name": "Shopify Payout",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "delete": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "show_title_field_in_link": 0,
+ "sort_field": "issued_at",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "payout_id"
+}
