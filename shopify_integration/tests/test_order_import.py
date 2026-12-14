@@ -2,9 +2,10 @@ import frappe
 
 from shopify_integration.shopify_selling.order import import_order
 from shopify_integration.tests import shopify_payloads as payloads
-from shopify_integration.tests.base import ShopifyTestCase, make_stock_item
+from shopify_integration.tests.base import ShopifyTestCase, make_settings, make_stock_item
 
 SKUS = ("_Test Shopify Widget A", "_Test Shopify Widget B")
+OTHER_MARKETPLACE = "_Test Shopify Store 2"
 
 
 class TestOrderImport(ShopifyTestCase):
@@ -226,8 +227,22 @@ class TestOrderImport(ShopifyTestCase):
 
         self.assertTrue(frappe.db.exists("Error Log", {"method": "Shopify #7014: order not imported"}))
         self.assertFalse(frappe.db.exists("Sales Order", {"marketplace_order_id": "#7014"}))
-        self.assertFalse(frappe.db.exists("Marketplace Order ID", "#7014"))
         self.assertFalse(frappe.db.exists("Contact Email", {"email_id": "ada7014@example.com"}))
+
+    def test_two_stores_can_have_the_same_order_name(self):
+        if not frappe.db.exists("Marketplace", OTHER_MARKETPLACE):
+            frappe.get_doc(doctype="Marketplace", marketplace=OTHER_MARKETPLACE).insert()
+        other = make_settings(shop_name="_test-shop-2", marketplace=OTHER_MARKETPLACE)
+
+        import_order(self.settings, payloads.taxed_order(7020, SKUS))
+        data = payloads.taxed_order(7020, SKUS)
+        data["poNumber"] = None  # ERPNext refuses a second Sales Order for one customer PO
+        import_order(other, data)
+
+        marketplaces = frappe.get_all(
+            "Sales Order", {"marketplace_order_id": "#7020", "docstatus": 1}, pluck="marketplace"
+        )
+        self.assertEqual(sorted(marketplaces), sorted([self.settings.marketplace, OTHER_MARKETPLACE]))
 
     def test_order_with_tax_in_the_prices_is_reported(self):
         data = payloads.order(7015, [payloads.line(1, SKUS[0], 1, "10")], taxesIncluded=True)

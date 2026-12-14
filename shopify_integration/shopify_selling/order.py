@@ -160,7 +160,7 @@ class OrderImporter:
             {
                 "company": settings.company,
                 "marketplace": settings.marketplace,
-                "marketplace_order_id": self.get_marketplace_order_id(),
+                "marketplace_order_id": self.order_name,
                 "naming_series": frappe.db.get_value("Marketplace", settings.marketplace, "naming_series"),
                 "currency": self.get_currency(),
                 "selling_price_list": settings.price_list,
@@ -225,13 +225,3 @@ class OrderImporter:
         return self.data["presentmentCurrencyCode"] or frappe.db.get_value(
             "Company", self.settings.company, "default_currency"
         )
-
-    def get_marketplace_order_id(self) -> str:
-        """The Marketplace Order ID record of the order. The Sales Order links to it."""
-        if not frappe.db.exists("Marketplace Order ID", self.order_name):
-            frappe.get_doc(
-                doctype="Marketplace Order ID",
-                marketplace_order_id=self.order_name,
-                marketplace=self.settings.marketplace,
-            ).insert(ignore_permissions=True)
-        return self.order_name
