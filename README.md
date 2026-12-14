@@ -2,7 +2,7 @@
 
 # Shopify Integration
 
-**Shopify orders in ERPNext, tracking back in Shopify.** A Frappe app for ERPNext v16 by UnifyXperts.
+**Shopify orders in ERPNext with their exact sales tax, ready for TaxJar, and tracking back in Shopify.** A Frappe app for ERPNext v16 by UnifyXperts.
 
 [![CI](https://github.com/UnifyXperts/Shopify_Integration/actions/workflows/ci.yml/badge.svg?branch=version-16&event=push)](https://github.com/UnifyXperts/Shopify_Integration/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/UnifyXperts/Shopify_Integration)](https://github.com/UnifyXperts/Shopify_Integration/releases)
@@ -25,7 +25,22 @@ flowchart LR
     SH -- "tracking numbers (option)" --> S
     W[ERPNext warehouses] -. "stock levels (option)" .-> S
     S -. "payments and payouts (option)" .-> A[Payment Entry and Journal Entry]
+    SO -. "exact Shopify tax" .-> T[TaxJar]
 ```
+
+## Sales tax with TaxJar
+
+Shopify calculates the sales tax of each order. The app copies that tax to the Sales Order as Shopify charged it, and the Delivery Notes and Sales Invoices keep the same tax rows. ERPNext does not calculate the tax again, and does not divide it.
+
+With Frappe's [TaxJar Integration](https://github.com/frappe/taxjar_integration) app installed, choose the **TaxJar Tax Handling** of each store. It tells TaxJar who calculates and who files the tax of the Shopify orders:
+
+| TaxJar Tax Handling | What TaxJar does |
+| --- | --- |
+| Calculated and Filed Elsewhere | Keeps the Shopify tax, and gets nothing. Use it when Shopify, or the TaxJar connection of the store, files the tax. |
+| Calculated Elsewhere, Filed by ERPNext | Keeps the Shopify tax, and gets each invoice with it, so that TaxJar files it. Use it only when the store is not also connected to TaxJar, or each sale is filed two times. |
+| Empty | Calculates the tax as for a sale made in ERPNext. |
+
+The Delivery Notes, Sales Invoices and credit notes of an order take its value. A change also updates the Shopify orders and drafts made before it. Set it on the **Shopify Setup** page or in the settings.
 
 ## What you get
 
@@ -48,12 +63,13 @@ flowchart LR
 | Move Fulfillment Orders | Moves the Shopify fulfillment order to the location of the warehouse. |
 | Update Sales Orders On Order Edit | Amends the Sales Order when the order is edited in Shopify, through a signed webhook. |
 | Create Missing Items, Addresses or Accounts | Makes the record when an order needs one that ERPNext does not have. |
-| Tax Handling | Tells the TaxJar app how to treat the tax of Shopify orders, when that app is installed. |
+| TaxJar Tax Handling | Sends the Shopify tax to TaxJar for filing, or keeps it out of TaxJar. See [Sales tax with TaxJar](#sales-tax-with-taxjar). |
 
 ## Requirements
 
 - Frappe Framework and ERPNext v16, on Python 3.14.
 - The scheduler on, because the syncs are background jobs.
+- Optional: Frappe's [TaxJar Integration](https://github.com/frappe/taxjar_integration) app, `version-16` branch, for the TaxJar Tax Handling.
 - A Shopify custom app with an Admin API access token. The app calls the Shopify GraphQL Admin API through the official [ShopifyAPI](https://github.com/Shopify/shopify_python_api) client. The default API version is `2026-10`, and any version that Shopify supports works.
 
 ## Install
@@ -70,7 +86,7 @@ As a System Manager, open the **Shopify Setup** page and click **Connect a Store
 
 1. **Connect:** the Shop Name, the API Version and the access token. **Test Connection** shows the scopes that the token does not have.
 2. **Orders:** the Company, the Marketplace, the Price List, the Warehouse, and the tax and shipping accounts.
-3. **Features:** the options that the store needs.
+3. **Features:** the TaxJar Tax Handling, when the TaxJar app is installed, and the options that the store needs.
 4. **Locations:** the Warehouse of each Shopify location, when you sync stock or move fulfillment orders.
 5. **Review:** a summary of the store. Then save.
 
