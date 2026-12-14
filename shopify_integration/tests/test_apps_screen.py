@@ -17,6 +17,8 @@ class TestAppsScreen(IntegrationTestCase):
 
     def test_a_user_who_cannot_read_the_settings_does_not_see_the_app(self):
         if not frappe.db.exists("User", USER):
-            frappe.get_doc(doctype="User", email=USER, first_name="Apps Screen", send_welcome_email=0).insert()
+            frappe.get_doc(
+                doctype="User", email=USER, first_name="Apps Screen", send_welcome_email=0
+            ).insert()
         frappe.set_user(USER)
         self.assertNotIn(APP, [app["name"] for app in get_apps()])
