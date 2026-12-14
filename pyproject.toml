@@ -3,7 +3,8 @@ name = "shopify_integration"
 authors = [
     { name = "UnifyXperts", email = "support@unifyxperts.com" }
 ]
-description = "Shopify Integration"
+description = "Sync Shopify orders to ERPNext Sales Orders, and send shipment tracking back to Shopify"
+license = "MIT"
 requires-python = ">=3.10"
 readme = "README.md"
 dynamic = ["version"]
@@ -12,7 +13,7 @@ dependencies = [
 ]
 
 [build-system]
-requires = ["flit_core >=3.4,<4"]
+requires = ["flit_core >=3.11,<4"]
 build-backend = "flit_core.buildapi"
 
 [tool.bench.frappe-dependencies]

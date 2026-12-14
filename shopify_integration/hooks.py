@@ -1,7 +1,7 @@
 app_name = "shopify_integration"
 app_title = "Shopify Integration"
 app_publisher = "UnifyXperts"
-app_description = "Shopify Integration"
+app_description = "Sync Shopify orders to ERPNext Sales Orders, and send shipment tracking back to Shopify"
 app_email = "support@unifyxperts.com"
 app_license = "mit"
 
