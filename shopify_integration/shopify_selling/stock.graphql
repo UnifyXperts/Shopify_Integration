@@ -1,0 +1,31 @@
+# The inventory that Shopify has at a location, and the setting of its on hand or available quantities.
+
+query LocationInventory($id: ID!, $after: String) {
+  location(id: $id) {
+    inventoryLevels(first: 100, after: $after) {
+      nodes {
+        item {
+          id
+          sku
+        }
+        quantities(names: ["on_hand", "available"]) {
+          name
+          quantity
+        }
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+    }
+  }
+}
+
+mutation SetQuantities($input: InventorySetQuantitiesInput!, $idempotencyKey: String!) {
+  inventorySetQuantities(input: $input) @idempotent(key: $idempotencyKey) {
+    userErrors {
+      field
+      message
+    }
+  }
+}

@@ -1,0 +1,25 @@
+# The payments of orders. The payment sweep gets them for the orders that were not fully paid.
+
+query GetOrderPayments($ids: [ID!]!) {
+  nodes(ids: $ids) {
+    ... on Order {
+      id
+      name
+      fullyPaid
+      displayFulfillmentStatus
+      transactions {
+        kind
+        status
+        gateway
+        createdAt
+        paymentId
+        amountSet {
+          shopMoney {
+            amount
+            currencyCode
+          }
+        }
+      }
+    }
+  }
+}

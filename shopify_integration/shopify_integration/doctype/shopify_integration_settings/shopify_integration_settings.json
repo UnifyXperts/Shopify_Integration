@@ -1,0 +1,855 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:shop_name",
+ "creation": "2024-04-10 23:22:58.424848",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "connection_tab",
+  "enabled",
+  "shop_name",
+  "column_break_connection",
+  "api_version",
+  "access_token",
+  "order_sync_tab",
+  "sales_order_section",
+  "company",
+  "marketplace",
+  "price_list",
+  "backlog_warehouse",
+  "column_break_sales_order",
+  "default_customer_type",
+  "delivery_days",
+  "sync_section",
+  "order_syncing_start_date",
+  "order_sync_duration",
+  "column_break_sync",
+  "skip_orders_on_hold",
+  "sync_orders",
+  "webhook_section",
+  "order_edit_webhook",
+  "order_edit_webhook_endpoint",
+  "column_break_webhook",
+  "client_secret",
+  "register_webhook",
+  "errors_section",
+  "error_alert_email",
+  "column_break_errors",
+  "skip_duplicate_error_notifications",
+  "order_details_tab",
+  "create_records_section",
+  "auto_create_items",
+  "default_item_group",
+  "default_uom",
+  "column_break_create_records",
+  "auto_create_address",
+  "order_details_section",
+  "map_extra_details",
+  "shipping_methods_section",
+  "require_shipping_method_mapping",
+  "tax_tab",
+  "tax_rows_section",
+  "default_tax_account",
+  "shipping_account",
+  "default_tax_charge_type",
+  "column_break_tax_rows",
+  "support_prices_with_tax",
+  "auto_create_accounts",
+  "shopify_expense_parent_account",
+  "partial_delivery_section",
+  "split_discounts_by_item",
+  "taxjar_section",
+  "tax_handling",
+  "payments_tab",
+  "payments_section",
+  "sync_payments",
+  "default_payment_account",
+  "default_cost_center",
+  "gateway_accounts",
+  "column_break_payments",
+  "pos_document",
+  "invoice_delivery_notes",
+  "invoice_paid_orders",
+  "invoice_old_orders",
+  "old_orders_until",
+  "last_payment_sweep",
+  "payment_sweep_result",
+  "stock_tab",
+  "locations_section",
+  "move_fulfillment_orders",
+  "sync_stock",
+  "stock_sync_minutes",
+  "stock_zero_empty",
+  "last_stock_sync",
+  "stock_sync_result",
+  "sync_stock_now",
+  "get_shopify_locations",
+  "warehouse_locations",
+  "payouts_tab",
+  "payouts_section",
+  "sync_payouts",
+  "payouts_from",
+  "sync_payouts_now",
+  "column_break_payouts",
+  "last_payout_sync",
+  "payout_sync_result",
+  "payout_journal_section",
+  "make_payout_journal_entries",
+  "submit_payout_journal_entries",
+  "column_break_payout_journal",
+  "payout_cost_center",
+  "payout_accounts_section",
+  "payout_bank_account",
+  "payout_clearing_account",
+  "payout_fee_account",
+  "column_break_payout_accounts",
+  "payout_refund_account",
+  "payout_adjustment_account",
+  "payout_tax_account",
+  "payout_other_account",
+  "shipment_tracking_tab",
+  "tracking_section",
+  "send_shipment_tracking",
+  "notify_customer",
+  "column_break_tracking",
+  "skip_3pl_orders"
+ ],
+ "fields": [
+  {
+   "fieldname": "connection_tab",
+   "fieldtype": "Tab Break",
+   "label": "Connection"
+  },
+  {
+   "default": "0",
+   "description": "The scheduled sync and the Sync Orders button work only when this is selected.",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
+   "description": "The first part of the shop address: for example, my-shop for my-shop.myshopify.com.",
+   "fieldname": "shop_name",
+   "fieldtype": "Data",
+   "label": "Shop Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "column_break_connection",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "2026-07",
+   "description": "The Shopify Admin API version, for example 2026-07.",
+   "fieldname": "api_version",
+   "fieldtype": "Data",
+   "label": "API Version",
+   "mandatory_depends_on": "enabled"
+  },
+  {
+   "description": "The Admin API access token of the Shopify app. It needs the read_orders scope.",
+   "fieldname": "access_token",
+   "fieldtype": "Password",
+   "label": "Access Token",
+   "mandatory_depends_on": "enabled"
+  },
+  {
+   "fieldname": "order_sync_tab",
+   "fieldtype": "Tab Break",
+   "label": "Order Sync"
+  },
+  {
+   "fieldname": "sales_order_section",
+   "fieldtype": "Section Break",
+   "label": "Sales Order"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "mandatory_depends_on": "enabled",
+   "options": "Company"
+  },
+  {
+   "description": "The Marketplace of the Sales Orders. The Marketplace also gives their naming series.",
+   "fieldname": "marketplace",
+   "fieldtype": "Link",
+   "label": "Marketplace",
+   "mandatory_depends_on": "enabled",
+   "options": "Marketplace"
+  },
+  {
+   "fieldname": "price_list",
+   "fieldtype": "Link",
+   "label": "Price List",
+   "mandatory_depends_on": "enabled",
+   "options": "Price List"
+  },
+  {
+   "description": "The warehouse of the Sales Order items. A Shopify POS order is delivered from the warehouse of its Serial No instead.",
+   "fieldname": "backlog_warehouse",
+   "fieldtype": "Link",
+   "label": "Warehouse",
+   "mandatory_depends_on": "enabled",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "column_break_sales_order",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Individual",
+   "description": "The type of a Customer that the sync makes.",
+   "fieldname": "default_customer_type",
+   "fieldtype": "Select",
+   "label": "Customer Type",
+   "options": "Individual\nCompany"
+  },
+  {
+   "default": "3",
+   "description": "The Delivery Date of a Sales Order is this many days after the order date.",
+   "fieldname": "delivery_days",
+   "fieldtype": "Int",
+   "label": "Delivery Days"
+  },
+  {
+   "fieldname": "sync_section",
+   "fieldtype": "Section Break",
+   "label": "Sync"
+  },
+  {
+   "description": "The Sync Orders button gets the orders created after this date.",
+   "fieldname": "order_syncing_start_date",
+   "fieldtype": "Date",
+   "label": "Order Syncing Start Date"
+  },
+  {
+   "default": "2",
+   "description": "Every 10 minutes, the scheduled sync gets the orders of this many days back.",
+   "fieldname": "order_sync_duration",
+   "fieldtype": "Int",
+   "label": "Scheduled Sync Days"
+  },
+  {
+   "fieldname": "column_break_sync",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "description": "Leave out the orders that are On Hold in Shopify. The sync gets them when the hold ends.",
+   "fieldname": "skip_orders_on_hold",
+   "fieldtype": "Check",
+   "label": "Skip Orders On Hold"
+  },
+  {
+   "fieldname": "sync_orders",
+   "fieldtype": "Button",
+   "label": "Sync Orders"
+  },
+  {
+   "fieldname": "webhook_section",
+   "fieldtype": "Section Break",
+   "label": "Order Edit Webhook"
+  },
+  {
+   "default": "0",
+   "description": "When a user edits a Shopify order, cancel the Sales Order and make an amended one. Add the webhook below to Shopify.",
+   "fieldname": "order_edit_webhook",
+   "fieldtype": "Check",
+   "label": "Update Sales Orders On Order Edit"
+  },
+  {
+   "depends_on": "order_edit_webhook",
+   "description": "The address for a Shopify webhook of the topic orders/updated. The Register Webhook button adds it.",
+   "fieldname": "order_edit_webhook_endpoint",
+   "fieldtype": "Data",
+   "label": "Webhook Endpoint",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_webhook",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "order_edit_webhook",
+   "description": "The client secret of the Shopify app. Shopify signs each webhook with it.",
+   "fieldname": "client_secret",
+   "fieldtype": "Password",
+   "label": "Client Secret",
+   "mandatory_depends_on": "order_edit_webhook"
+  },
+  {
+   "depends_on": "order_edit_webhook",
+   "fieldname": "register_webhook",
+   "fieldtype": "Button",
+   "label": "Register Webhook"
+  },
+  {
+   "fieldname": "errors_section",
+   "fieldtype": "Section Break",
+   "label": "Errors"
+  },
+  {
+   "description": "A failure of the sync goes to the Error Log and to this email address. The same failure is sent once.",
+   "fieldname": "error_alert_email",
+   "fieldtype": "Data",
+   "label": "Error Alert Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "column_break_errors",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "description": "Mark an Error Log that repeats an earlier one, so that a Notification on Error Log can skip it with the condition: not doc.custom_skip_notification.",
+   "fieldname": "skip_duplicate_error_notifications",
+   "fieldtype": "Check",
+   "label": "Notify Once For Each Error"
+  },
+  {
+   "fieldname": "order_details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Order Details"
+  },
+  {
+   "description": "By default, the sync reports a missing Item or Address and does not make it. Create Accounts for Tax and Shipping Names is in the Tax and Discounts tab.",
+   "fieldname": "create_records_section",
+   "fieldtype": "Section Break",
+   "label": "Create Missing Records"
+  },
+  {
+   "default": "0",
+   "description": "Make an Item for a SKU that has none. The Item Code is the SKU.",
+   "fieldname": "auto_create_items",
+   "fieldtype": "Check",
+   "label": "Create Missing Items"
+  },
+  {
+   "depends_on": "auto_create_items",
+   "fieldname": "default_item_group",
+   "fieldtype": "Link",
+   "label": "Item Group of New Items",
+   "mandatory_depends_on": "auto_create_items",
+   "options": "Item Group"
+  },
+  {
+   "depends_on": "auto_create_items",
+   "fieldname": "default_uom",
+   "fieldtype": "Link",
+   "label": "UOM of New Items",
+   "mandatory_depends_on": "auto_create_items",
+   "options": "UOM"
+  },
+  {
+   "fieldname": "column_break_create_records",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "description": "Make an Address for an order address that ERPNext does not have. When cleared, the sync reports the order and does not import it.",
+   "fieldname": "auto_create_address",
+   "fieldtype": "Check",
+   "label": "Create Missing Addresses"
+  },
+  {
+   "fieldname": "order_details_section",
+   "fieldtype": "Section Break",
+   "label": "Extra Details"
+  },
+  {
+   "default": "0",
+   "description": "Set the Incoterm from the order tags, the company of a business customer, the payment term and due date, the weight and the discount reason.",
+   "fieldname": "map_extra_details",
+   "fieldtype": "Check",
+   "label": "Map Extra Order Details"
+  },
+  {
+   "fieldname": "shipping_methods_section",
+   "fieldtype": "Section Break",
+   "label": "Shipping Methods"
+  },
+  {
+   "default": "1",
+   "description": "An order whose Shopify delivery method has no row in the Shopify Shipping Method list is not imported. It is imported when you add the row.",
+   "fieldname": "require_shipping_method_mapping",
+   "fieldtype": "Check",
+   "label": "Require Shipping Method Mapping"
+  },
+  {
+   "fieldname": "tax_tab",
+   "fieldtype": "Tab Break",
+   "label": "Tax and Discounts"
+  },
+  {
+   "fieldname": "tax_rows_section",
+   "fieldtype": "Section Break",
+   "label": "Tax and Shipping Rows"
+  },
+  {
+   "description": "The account of the tax lines of an order.",
+   "fieldname": "default_tax_account",
+   "fieldtype": "Link",
+   "label": "Tax Account",
+   "mandatory_depends_on": "enabled",
+   "options": "Account"
+  },
+  {
+   "description": "The account of the shipping charge of an order.",
+   "fieldname": "shipping_account",
+   "fieldtype": "Link",
+   "label": "Shipping Account",
+   "mandatory_depends_on": "enabled",
+   "options": "Account"
+  },
+  {
+   "default": "Actual",
+   "description": "Actual uses the tax amount of Shopify. On Net Total uses its tax rate, and needs Create Accounts for Tax and Shipping Names.",
+   "fieldname": "default_tax_charge_type",
+   "fieldtype": "Select",
+   "label": "Tax Charge Type",
+   "options": "Actual\nOn Net Total"
+  },
+  {
+   "fieldname": "column_break_tax_rows",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "description": "Import orders whose prices include tax, and the duties of an order. When cleared, such an order is reported and not imported. An order with many tax lines needs Create Accounts for Tax and Shipping Names.",
+   "fieldname": "support_prices_with_tax",
+   "fieldtype": "Check",
+   "label": "Support Prices With Tax"
+  },
+  {
+   "default": "0",
+   "description": "Make an account named Shopify and the tax or shipping name, like Shopify FedEx Ground. When cleared, the Tax Account and the Shipping Account are used.",
+   "fieldname": "auto_create_accounts",
+   "fieldtype": "Check",
+   "label": "Create Accounts for Tax and Shipping Names"
+  },
+  {
+   "depends_on": "auto_create_accounts",
+   "fieldname": "shopify_expense_parent_account",
+   "fieldtype": "Link",
+   "label": "Parent Account of New Accounts",
+   "mandatory_depends_on": "auto_create_accounts",
+   "options": "Account"
+  },
+  {
+   "description": "How a Delivery Note or a Sales Invoice for part of an order gets its share of the discount.",
+   "fieldname": "partial_delivery_section",
+   "fieldtype": "Section Break",
+   "label": "Partial Deliveries"
+  },
+  {
+   "default": "0",
+   "description": "Put every Shopify discount on the item lines: the Shopify price is the Price List Rate, and the discount comes off it. A partial Delivery Note then gets the discount of the units it ships. When cleared, the order discount is one amount on the Sales Order, and ERPNext copies all of it to each Delivery Note. Only the orders imported after you select it change.",
+   "fieldname": "split_discounts_by_item",
+   "fieldtype": "Check",
+   "label": "Split Discounts Across Items"
+  },
+  {
+   "fieldname": "taxjar_section",
+   "fieldtype": "Section Break",
+   "label": "TaxJar"
+  },
+  {
+   "description": "Who calculates and who files the tax of the orders of this store. Calculated and Filed Elsewhere: the Taxjar Integration app keeps the Shopify tax and sends nothing to TaxJar. Calculated Elsewhere, Filed by ERPNext: it keeps the Shopify tax and sends each invoice to TaxJar with it. Use it only when the store is not also connected to TaxJar. Empty: TaxJar calculates the tax as for a sale made in ERPNext. A change also updates the Shopify documents made before it.",
+   "fieldname": "tax_handling",
+   "fieldtype": "Select",
+   "label": "TaxJar Tax Handling",
+   "options": "\nCalculated and Filed Elsewhere\nCalculated Elsewhere, Filed by ERPNext"
+  },
+  {
+   "fieldname": "payments_tab",
+   "fieldtype": "Tab Break",
+   "label": "Payments and Invoices"
+  },
+  {
+   "fieldname": "payments_section",
+   "fieldtype": "Section Break",
+   "label": "Payments and Invoices"
+  },
+  {
+   "default": "0",
+   "description": "Make a Payment Entry for each Shopify payment, against the Sales Order or its Sales Invoice. Every 30 minutes, a job gets the payments of the orders that were not fully paid.",
+   "fieldname": "sync_payments",
+   "fieldtype": "Check",
+   "label": "Make Payment Entries"
+  },
+  {
+   "depends_on": "sync_payments",
+   "description": "The account that receives a payment, when its gateway has no account below.",
+   "fieldname": "default_payment_account",
+   "fieldtype": "Link",
+   "label": "Payment Account",
+   "mandatory_depends_on": "sync_payments",
+   "options": "Account"
+  },
+  {
+   "depends_on": "sync_payments",
+   "fieldname": "default_cost_center",
+   "fieldtype": "Link",
+   "label": "Cost Center",
+   "options": "Cost Center"
+  },
+  {
+   "depends_on": "sync_payments",
+   "description": "The account of each payment gateway, like shopify_payments.",
+   "fieldname": "gateway_accounts",
+   "fieldtype": "Table",
+   "label": "Gateway Accounts",
+   "options": "Shopify Gateway Account"
+  },
+  {
+   "fieldname": "column_break_payments",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Delivery Note",
+   "description": "What the sync makes for a Shopify POS order. A Sales Invoice updates stock and takes the advance of the Payment Entry.",
+   "fieldname": "pos_document",
+   "fieldtype": "Select",
+   "label": "Document of a POS Order",
+   "options": "Delivery Note\nSales Invoice\nNone"
+  },
+  {
+   "default": "0",
+   "description": "When a Delivery Note of a Shopify order is submitted, make and submit its Sales Invoice.",
+   "fieldname": "invoice_delivery_notes",
+   "fieldtype": "Check",
+   "label": "Invoice Delivery Notes"
+  },
+  {
+   "default": "0",
+   "depends_on": "sync_payments",
+   "description": "When an order is fully paid in Shopify, make its Sales Invoice without a stock update. This also covers an order that is paid after it is imported: the payment sweep makes the invoice when the payment arrives.",
+   "fieldname": "invoice_paid_orders",
+   "fieldtype": "Check",
+   "label": "Invoice Paid Orders"
+  },
+  {
+   "default": "0",
+   "depends_on": "sync_payments",
+   "description": "When an old order is paid and fulfilled in Shopify, the payment sweep makes its Sales Invoice without a stock update, and closes the Sales Order. For orders whose stock is not in ERPNext.",
+   "fieldname": "invoice_old_orders",
+   "fieldtype": "Check",
+   "label": "Invoice and Close Old Orders"
+  },
+  {
+   "depends_on": "invoice_old_orders",
+   "description": "An order dated on or before this date is old. A newer order is left alone.",
+   "fieldname": "old_orders_until",
+   "fieldtype": "Date",
+   "label": "Old Orders Dated Up To",
+   "mandatory_depends_on": "invoice_old_orders"
+  },
+  {
+   "depends_on": "sync_payments",
+   "fieldname": "last_payment_sweep",
+   "fieldtype": "Datetime",
+   "label": "Last Payment Sweep",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "depends_on": "sync_payments",
+   "description": "What the last payment sweep did. A run that changed something also adds a comment.",
+   "fieldname": "payment_sweep_result",
+   "fieldtype": "Small Text",
+   "label": "Payment Sweep Result",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "stock_tab",
+   "fieldtype": "Tab Break",
+   "label": "Stock and Locations"
+  },
+  {
+   "fieldname": "locations_section",
+   "fieldtype": "Section Break",
+   "label": "Warehouse Locations"
+  },
+  {
+   "default": "0",
+   "description": "When a Sales Order is submitted, move its Shopify fulfillment order to the Shopify location of the warehouse. The access token needs the write_merchant_managed_fulfillment_orders scope.",
+   "fieldname": "move_fulfillment_orders",
+   "fieldtype": "Check",
+   "label": "Move Fulfillment Orders"
+  },
+  {
+   "default": "0",
+   "description": "Set the on hand quantity in Shopify (the available quantity for Projected Qty) to the stock in ERPNext, for each Item whose Item Code is a Shopify SKU. It uses the warehouses of the Locations table. The access token needs the read_inventory, write_inventory and read_locations scopes.",
+   "fieldname": "sync_stock",
+   "fieldtype": "Check",
+   "label": "Sync Stock Levels"
+  },
+  {
+   "default": "30",
+   "depends_on": "sync_stock",
+   "description": "The least wait between two stock syncs. The minimum is 5.",
+   "fieldname": "stock_sync_minutes",
+   "fieldtype": "Int",
+   "label": "Stock Sync Minutes"
+  },
+  {
+   "default": "1",
+   "depends_on": "sync_stock",
+   "description": "When an Item has no stock in the warehouses, set it to 0 in Shopify. When cleared, such an Item keeps its quantity in Shopify.",
+   "fieldname": "stock_zero_empty",
+   "fieldtype": "Check",
+   "label": "Set Items With No Stock to Zero"
+  },
+  {
+   "depends_on": "sync_stock",
+   "fieldname": "last_stock_sync",
+   "fieldtype": "Datetime",
+   "label": "Last Stock Sync",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "depends_on": "sync_stock",
+   "description": "What the last stock sync did.",
+   "fieldname": "stock_sync_result",
+   "fieldtype": "Small Text",
+   "label": "Stock Sync Result",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "depends_on": "sync_stock",
+   "description": "Sync the stock now, without waiting for Stock Sync Minutes. Save the changes first.",
+   "fieldname": "sync_stock_now",
+   "fieldtype": "Button",
+   "label": "Sync Stock Now"
+  },
+  {
+   "depends_on": "eval:doc.move_fulfillment_orders || doc.sync_stock",
+   "description": "Add a row for each active Shopify location that the table does not have, and fill in the location names. Then choose a warehouse for each new row, and remove the rows you do not use.",
+   "fieldname": "get_shopify_locations",
+   "fieldtype": "Button",
+   "label": "Get Shopify Locations"
+  },
+  {
+   "depends_on": "eval:doc.move_fulfillment_orders || doc.sync_stock",
+   "fieldname": "warehouse_locations",
+   "fieldtype": "Table",
+   "label": "Locations",
+   "options": "Shopify Location Mapping"
+  },
+  {
+   "fieldname": "payouts_tab",
+   "fieldtype": "Tab Break",
+   "label": "Payouts"
+  },
+  {
+   "fieldname": "payouts_section",
+   "fieldtype": "Section Break",
+   "label": "Payout Sync"
+  },
+  {
+   "default": "0",
+   "description": "Get the Shopify Payments payouts, with their charges, refunds, fees and adjustments, into Shopify Payout documents. Runs every hour. The access token needs the read_shopify_payments_accounts and read_shopify_payments_payouts scopes.",
+   "fieldname": "sync_payouts",
+   "fieldtype": "Check",
+   "label": "Sync Payouts"
+  },
+  {
+   "depends_on": "sync_payouts",
+   "description": "Get the payouts issued on or after this date.",
+   "fieldname": "payouts_from",
+   "fieldtype": "Date",
+   "label": "Payouts From",
+   "mandatory_depends_on": "sync_payouts"
+  },
+  {
+   "depends_on": "sync_payouts",
+   "fieldname": "sync_payouts_now",
+   "fieldtype": "Button",
+   "label": "Sync Payouts Now"
+  },
+  {
+   "fieldname": "column_break_payouts",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "sync_payouts",
+   "fieldname": "last_payout_sync",
+   "fieldtype": "Datetime",
+   "label": "Last Payout Sync",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "depends_on": "sync_payouts",
+   "fieldname": "payout_sync_result",
+   "fieldtype": "Small Text",
+   "label": "Payout Sync Result",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "depends_on": "sync_payouts",
+   "fieldname": "payout_journal_section",
+   "fieldtype": "Section Break",
+   "label": "Journal Entries"
+  },
+  {
+   "default": "0",
+   "description": "When a payout is Deposited, make a Bank Entry that puts the net in the bank, the fees in an expense account and the order amounts in the clearing account.",
+   "fieldname": "make_payout_journal_entries",
+   "fieldtype": "Check",
+   "label": "Make Journal Entries for Deposited Payouts"
+  },
+  {
+   "default": "0",
+   "depends_on": "make_payout_journal_entries",
+   "description": "Leave empty to keep them as drafts for review.",
+   "fieldname": "submit_payout_journal_entries",
+   "fieldtype": "Check",
+   "label": "Submit the Journal Entries"
+  },
+  {
+   "fieldname": "column_break_payout_journal",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "make_payout_journal_entries",
+   "fieldname": "payout_cost_center",
+   "fieldtype": "Link",
+   "label": "Cost Center",
+   "options": "Cost Center"
+  },
+  {
+   "depends_on": "eval:doc.sync_payouts && doc.make_payout_journal_entries",
+   "description": "The lines of the payout page of Shopify and their accounts. Money into the payout is a credit and money out is a debit, so the entry always balances. An empty account on the right uses the Clearing Account.",
+   "fieldname": "payout_accounts_section",
+   "fieldtype": "Section Break",
+   "label": "Journal Entry Accounts"
+  },
+  {
+   "description": "Gets the net payout.",
+   "fieldname": "payout_bank_account",
+   "fieldtype": "Link",
+   "label": "Bank Account",
+   "mandatory_depends_on": "make_payout_journal_entries",
+   "options": "Account"
+  },
+  {
+   "description": "Gives the Charges: the order payments that the payment sync put here.",
+   "fieldname": "payout_clearing_account",
+   "fieldtype": "Link",
+   "label": "Clearing Account",
+   "mandatory_depends_on": "make_payout_journal_entries",
+   "options": "Account"
+  },
+  {
+   "description": "Gets the fees: the Processing fee and the fees of the other lines, such as the Adjustments fee.",
+   "fieldname": "payout_fee_account",
+   "fieldtype": "Link",
+   "label": "Fees Account",
+   "mandatory_depends_on": "make_payout_journal_entries",
+   "options": "Account"
+  },
+  {
+   "fieldname": "column_break_payout_accounts",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Gets the Refunds.",
+   "fieldname": "payout_refund_account",
+   "fieldtype": "Link",
+   "label": "Refunds Account",
+   "options": "Account"
+  },
+  {
+   "description": "Gets the Adjustments: Shopify Collective and Shop Cash credits, disputes and the other adjustments.",
+   "fieldname": "payout_adjustment_account",
+   "fieldtype": "Link",
+   "label": "Adjustments Account",
+   "options": "Account"
+  },
+  {
+   "description": "Gets the Marketplace sales tax that Shopify pays to the state, for example the sales tax payable account.",
+   "fieldname": "payout_tax_account",
+   "fieldtype": "Link",
+   "label": "Marketplace Sales Tax Account",
+   "options": "Account"
+  },
+  {
+   "description": "Gets the Reserved funds and the Advances.",
+   "fieldname": "payout_other_account",
+   "fieldtype": "Link",
+   "label": "Other Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "shipment_tracking_tab",
+   "fieldtype": "Tab Break",
+   "label": "Shipment Tracking"
+  },
+  {
+   "fieldname": "tracking_section",
+   "fieldtype": "Section Break",
+   "label": "Send Tracking"
+  },
+  {
+   "default": "0",
+   "description": "Every 5 minutes, fulfill the Shopify order of each Shipment that has a tracking number. Shopify gets the carrier, the tracking numbers and the tracking links.",
+   "fieldname": "send_shipment_tracking",
+   "fieldtype": "Check",
+   "label": "Send Shipment Tracking to Shopify"
+  },
+  {
+   "default": "1",
+   "depends_on": "send_shipment_tracking",
+   "description": "Shopify sends its shipping confirmation email with the tracking links.",
+   "fieldname": "notify_customer",
+   "fieldtype": "Check",
+   "label": "Email the Customer"
+  },
+  {
+   "fieldname": "column_break_tracking",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "description": "Do not send tracking for, or amend, a Sales Order that has a 3PL Order Number.",
+   "fieldname": "skip_3pl_orders",
+   "fieldtype": "Check",
+   "label": "Skip Orders That A 3PL Fulfills"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-15 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Shopify Integration",
+ "name": "Shopify Integration Settings",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

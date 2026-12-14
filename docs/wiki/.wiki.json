@@ -1,0 +1,12 @@
+{
+  "sidebar": [
+    { "Connect a Shopify Store": "shopify-setup.md" },
+    { "Shopify Integration Settings": "shopify-integration-settings.md" },
+    { "Shopify Orders": "shopify-orders.md" },
+    { "Shopify Shipping Methods": "shopify-shipping-methods.md" },
+    { "Shopify Payments and Invoices": "shopify-payments-and-invoices.md" },
+    { "Shopify Stock Sync and Locations": "shopify-stock-sync-and-locations.md" },
+    { "Shopify Payouts": "shopify-payouts.md" },
+    { "Shopify Shipment Tracking": "shopify-shipment-tracking.md" }
+  ]
+}

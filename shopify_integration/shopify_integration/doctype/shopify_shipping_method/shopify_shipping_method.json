@@ -1,0 +1,104 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "autoname": "hash",
+ "creation": "2026-11-23 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "delivery_method",
+  "ship_to_country",
+  "enabled",
+  "column_break_target",
+  "ship_via"
+ ],
+ "fields": [
+  {
+   "description": "The name that the customer chose at the Shopify checkout, for example FedEx Ground or FREE SHIPPING - Over $74. The case and the \u00ae sign do not matter.",
+   "fieldname": "delivery_method",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Shopify Delivery Method",
+   "reqd": 1
+  },
+  {
+   "description": "Leave empty for all countries. A row with the country of the order comes before a row without one.",
+   "fieldname": "ship_to_country",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Ship-to Country",
+   "options": "Country"
+  },
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Enabled"
+  },
+  {
+   "fieldname": "column_break_target",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "The text on the Sales Order, the Delivery Note and the Shipment, for example FedEx Ground or Local Pickup.",
+   "fieldname": "ship_via",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Ship Via",
+   "reqd": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-14 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Shopify Integration",
+ "name": "Shopify Shipping Method",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "import": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Stock Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Stock User"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "delivery_method",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "delivery_method",
+ "track_changes": 1
+}

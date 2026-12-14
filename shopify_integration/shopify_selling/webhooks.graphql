@@ -1,0 +1,14 @@
+mutation RegisterOrderEditWebhook($callbackUrl: URL!) {
+  webhookSubscriptionCreate(
+    topic: ORDERS_UPDATED
+    webhookSubscription: { callbackUrl: $callbackUrl, format: JSON }
+  ) {
+    webhookSubscription {
+      id
+    }
+    userErrors {
+      field
+      message
+    }
+  }
+}

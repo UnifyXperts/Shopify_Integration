@@ -1,0 +1,32 @@
+query ShipmentFulfillmentOrders($orderId: ID!) {
+  order(id: $orderId) {
+    id
+    fulfillmentOrders(first: 50) {
+      nodes {
+        id
+        status
+        lineItems(first: 250) {
+          nodes {
+            id
+            remainingQuantity
+            lineItem {
+              id
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+mutation ShipmentFulfillmentCreate($fulfillment: FulfillmentInput!) {
+  fulfillmentCreate(fulfillment: $fulfillment) {
+    fulfillment {
+      id
+    }
+    userErrors {
+      field
+      message
+    }
+  }
+}

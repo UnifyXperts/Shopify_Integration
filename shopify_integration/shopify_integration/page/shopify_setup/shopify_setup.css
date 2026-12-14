@@ -1,0 +1,61 @@
+/* The Shopify Setup page. The page is centered, the steps are on the left and the step is one card. */
+
+.ss-page { max-width: 1080px; margin: 0 auto; padding: 24px 16px 48px; }
+
+/* Store list */
+.ss-list { border: 1px solid var(--border-color); border-radius: 12px; background: var(--card-bg); overflow: hidden; }
+.ss-store { display: grid; grid-template-columns: 96px 1fr 1fr 200px; gap: 16px; align-items: center; padding: 16px 24px; }
+.ss-store + .ss-store { border-top: 1px solid var(--border-color); }
+.ss-store-name { font-size: 15px; font-weight: 600; color: var(--text-color); }
+.ss-store-meta, .ss-store-features { font-size: 13px; line-height: 20px; color: var(--text-muted); }
+.ss-store-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.ss-empty { padding: 64px 24px; text-align: center; font-size: 15px; color: var(--text-muted); }
+
+/* Wizard */
+.ss-wizard { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; align-items: start; }
+.ss-rail { display: flex; flex-direction: column; gap: 4px; position: sticky; top: 80px; }
+.ss-rail-item { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border: 0; border-radius: 8px;
+	background: none; text-align: left; font-size: 14px; color: var(--text-muted); cursor: pointer; }
+.ss-rail-item:hover { background: var(--subtle-fg); }
+.ss-rail-item.current { background: var(--subtle-fg); color: var(--text-color); font-weight: 600; }
+.ss-rail-item.done { color: var(--text-color); }
+.ss-badge { width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%; display: inline-flex; align-items: center;
+	justify-content: center; font-size: 12px; font-weight: 600; border: 1px solid var(--border-color); background: var(--card-bg); }
+.ss-rail-item.current .ss-badge { background: var(--primary); border-color: var(--primary); color: var(--white); }
+.ss-rail-item.done .ss-badge { background: var(--green-100); border-color: var(--green-100); color: var(--green-600); }
+
+.ss-step { border: 1px solid var(--border-color); border-radius: 12px; background: var(--card-bg); }
+.ss-head { padding: 24px 32px 8px; }
+.ss-count { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.ss-title { margin: 4px 0; font-size: 20px; line-height: 28px; font-weight: 600; }
+.ss-intro { margin: 0; font-size: 14px; line-height: 22px; color: var(--text-muted); }
+.ss-body { padding: 8px 32px 8px; }
+.ss-body .form-section { padding: 16px 0; }
+.ss-body .form-section:first-child { padding-top: 8px; }
+.ss-body .form-section-description { padding: 0 0 12px; font-size: 13px; line-height: 20px; color: var(--text-muted); }
+.ss-feature { padding-bottom: 8px; font-size: 15px; font-weight: 600; color: var(--text-color); }
+.ss-body .form-section + .form-section { border-top: 1px solid var(--border-color); }
+.ss-body .section-head { padding: 0 0 8px; font-size: 15px; font-weight: 600; }
+.ss-body .form-column { padding-left: 0; padding-right: 0; }
+.ss-body .form-column + .form-column { padding-left: 32px; }
+.ss-footer { display: flex; gap: 8px; padding: 16px 32px; border-top: 1px solid var(--border-color); }
+.ss-footer .ss-next { margin-left: auto; }
+
+.ss-result { padding: 8px 0; font-size: 14px; line-height: 22px; }
+.ss-summary { width: 100%; margin: 0; }
+.ss-summary td { padding: 8px 0; border-top: 1px solid var(--border-color); font-size: 14px; }
+.ss-summary tr:first-child td { border-top: 0; }
+.ss-summary td:first-child { width: 45%; color: var(--text-muted); }
+.ss-notes { margin-top: 16px; padding: 12px 16px; border-radius: 8px; background: var(--subtle-fg); font-size: 14px; }
+.ss-notes ul { margin: 4px 0 0; padding-left: 20px; }
+
+@media (max-width: 768px) {
+	.ss-wizard { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+	.ss-step { min-width: 0; overflow-x: auto; }
+	.ss-rail { flex-direction: row; overflow-x: auto; position: static; }
+	.ss-rail-item span:last-child { white-space: nowrap; }
+	.ss-head, .ss-body, .ss-footer { padding-left: 16px; padding-right: 16px; }
+	.ss-body .form-column + .form-column { padding-left: 0; }
+	.ss-store { grid-template-columns: 1fr; gap: 8px; }
+	.ss-store-actions { justify-content: flex-start; }
+}

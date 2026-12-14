@@ -1,0 +1,24 @@
+{
+ "app": "shopify_integration",
+ "creation": "2026-11-10 12:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Dock",
+ "idx": 0,
+ "items": [
+  {
+   "added": 1,
+   "hidden": 0,
+   "icon": "shopify-soft",
+   "link_to": "Shopify Integration",
+   "link_type": "Sidebar",
+   "title": "Shopify"
+  }
+ ],
+ "modified": "2026-11-10 12:00:00.000000",
+ "modified_by": "Administrator",
+ "mount_on": "erpnext",
+ "name": "shopify_integration",
+ "owner": "Administrator",
+ "standard": 1,
+ "user": ""
+}
