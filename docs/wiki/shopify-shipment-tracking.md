@@ -64,4 +64,4 @@ The orders that Shopify has already are not sent twice.
 ## 6. Important Notes
 
 - With **Email the Customer** on, each fulfillment makes Shopify email the customer. Test on a development store first.
-- With **Skip Orders That A 3PL Fulfills** on, an order with an **Extensiv Order Number** gets no tracking from the app.
+- With **Skip Orders That A 3PL Fulfills** on, an order with a **3PL Order Number** gets no tracking from the app.

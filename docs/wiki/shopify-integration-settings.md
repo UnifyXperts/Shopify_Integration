@@ -37,7 +37,7 @@ Search for "Shopify Integration Settings", and open the store. The buttons at th
 
 | Field | Meaning |
 | --- | --- |
-| Company, Marketplace, Price List | Set on each Sales Order. The Marketplace also gives the naming series of the Sales Orders. |
+| Company, Marketplace, Price List | Set on each Sales Order. The Marketplace also gives the naming series of the Sales Orders. Give each store its own Marketplace: the sync finds an order by its Marketplace and its order name. |
 | Warehouse | The warehouse of the Sales Order items. A Shopify POS order is delivered from the warehouse of its Serial No. |
 | Customer Type | The type of a Customer that the sync makes: Individual or Company. |
 | Delivery Days | The Delivery Date of a Sales Order is this many days after the order date. The default is 3. |
@@ -99,7 +99,7 @@ Sync Payouts, the Journal Entries and their accounts. See **Shopify Payouts**.
 | --- | --- |
 | Send Shipment Tracking to Shopify | Every 5 minutes, the app fulfills the Shopify order of each Shipment that has a tracking number. See **Shopify Shipment Tracking**. |
 | Email the Customer | On by default. Shopify sends its shipping email with the tracking links. |
-| Skip Orders That A 3PL Fulfills | The app does not send tracking for, or amend, a Sales Order that has an **Extensiv Order Number**. |
+| Skip Orders That A 3PL Fulfills | The app does not send tracking for, or amend, a Sales Order that has a **3PL Order Number**. A third-party warehouse, such as Extensiv, sets this number. |
 
 ## 5. Background Jobs
 

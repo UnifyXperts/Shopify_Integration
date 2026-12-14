@@ -23,7 +23,7 @@ Each store is one **Shopify Integration Settings** document. For what each setti
 | Sync Stock Levels | `read_inventory`, `write_inventory`, `read_locations` |
 | Sync Payouts | `read_shopify_payments_accounts`, `read_shopify_payments_payouts` |
 
-- In ERPNext: the Company, a **Marketplace** for the store, a Price List, a Warehouse, and the tax and shipping accounts.
+- In ERPNext: the Company, a **Marketplace** for the store (one for each store), a Price List, a Warehouse, and the tax and shipping accounts.
 - A default outgoing Email Account, to send the error emails.
 - The scheduler is on. The syncs are background jobs.
 

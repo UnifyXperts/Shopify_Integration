@@ -24,7 +24,7 @@ The Sales Order gets:
 
 | Field | Value |
 | --- | --- |
-| Marketplace Order ID | The Shopify order name, for example `#1001`. |
+| Marketplace Order ID | The Shopify order name, for example `#1001`. With the Marketplace, it identifies the order. |
 | Shopify Order Id Number | The ID of the order in Shopify. |
 | Transaction Date | The date of the Shopify order. |
 | Delivery Date | The order date plus **Delivery Days**. |
