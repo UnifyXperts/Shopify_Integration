@@ -69,12 +69,11 @@ Click **Sync Orders** to get all the orders since the **Order Syncing Start Date
 | Support Prices With Tax | The sync imports orders whose prices include tax, and the duties of an order. When cleared, such an order is reported and not imported. An order with many tax lines needs **Create Accounts for Tax and Shipping Names**. |
 | Create Accounts for Tax and Shipping Names | The sync makes an account for each tax and shipping name, like `Shopify FedEx Ground`, under the **Parent Account of New Accounts**. When cleared, the Tax Account and the Shipping Account are used. |
 
-**Partial Deliveries.** These fields set how a Delivery Note or a Sales Invoice for part of an order gets its share of the discount and the tax.
+**Partial Deliveries.** This field sets how a Delivery Note or a Sales Invoice for part of an order gets its share of the discount.
 
 | Field | When ticked |
 | --- | --- |
 | Split Discounts Across Items | Every Shopify discount goes on the item lines. The Shopify price is the Price List Rate, and the discount comes off it. A partial Delivery Note then gets the discount of the units that it ships. When cleared, the order discount is one amount on the Sales Order, and ERPNext copies all of it to each Delivery Note. Only the orders imported after you tick it change. |
-| Split Tax By Delivered Items | Each Delivery Note and Sales Invoice of a Shopify order gets the tax of the units that it delivers. The tax comes from the tax that Shopify charged on each line. An order without it, imported before this option or duplicated, uses the tax of each item that ERPNext shows on the Sales Order. The document that completes the order gets the rest of the tax. A return takes back the tax of its units. Only the **Actual** tax rows change. The shipping rows do not change. |
 
 **TaxJar**
 

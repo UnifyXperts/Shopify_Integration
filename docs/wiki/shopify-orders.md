@@ -40,7 +40,7 @@ The Sales Order gets:
 - **Item.** The SKU of each Shopify line is the Item Code. A line with no quantity is left out.
 - **Price.** The rate of a row is the Shopify price after the line discounts. The order discount is the **Additional Discount**. With **Split Discounts Across Items**, every discount is on the item rows instead.
 - **Tax and shipping.** Each Shopify tax line, and the shipping, is a row of **Sales Taxes and Charges**, with the amount that Shopify charged.
-- **Tax of a partial delivery.** ERPNext copies each **Actual** tax row in full to every Delivery Note and Sales Invoice of the order. With **Split Tax By Delivered Items**, each document gets the tax of its units instead. The Delivery Notes add up to the tax of the order, and so do the Sales Invoices. The app works out the tax again on submit. An order imported before Shopify gave the tax of each line, or a duplicated order, uses the tax of each item that ERPNext shows on the Sales Order.
+- **Tax of a partial delivery.** ERPNext copies each **Actual** tax row in full to every Delivery Note and Sales Invoice of the order. The app does not divide the tax between the documents. Check the tax of a partial delivery before you submit it.
 
 ### 4.3 Customer, Contact and Address
 
