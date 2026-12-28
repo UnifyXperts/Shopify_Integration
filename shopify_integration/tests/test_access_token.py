@@ -8,12 +8,14 @@ from unittest.mock import MagicMock, patch
 
 import frappe
 import shopify
+from frappe.utils import add_to_date, now_datetime, time_diff_in_hours
 
 from shopify_integration.shopify_selling import access_token, client, setup
 from shopify_integration.shopify_selling.access_token import ShopifyTokenError
 from shopify_integration.shopify_selling.client import ShopifyAPIError, execute_graphql, shopify_session
 from shopify_integration.shopify_selling.stock import StockSync
 from shopify_integration.tests.base import ShopifyTestCase
+from shopify_integration.tests.test_setup import shop_response
 
 DOMAIN = "_test-shop.myshopify.com"
 DAY = 86399  # the expires_in of Shopify
@@ -30,24 +32,38 @@ def http_error(code: int, body: str = "", url: str = f"https://{DOMAIN}/admin") 
     return urllib.error.HTTPError(url, code, "refused", {}, io.BytesIO(body.encode()))
 
 
-class TestAccessToken(ShopifyTestCase):
-    def setUp(self):
-        super().setUp()
-        self.addCleanup(access_token.forget_access_token, DOMAIN)
-        access_token.forget_access_token(DOMAIN)
-
-    def use_client_id(self) -> None:
-        self.settings.update({"client_id": "test-id", "client_secret": "test-secret", "access_token": None})
+class TokenTestCase(ShopifyTestCase):
+    def use_client_id(self, **changes) -> None:
+        values = {"client_id": "test-id", "client_secret": "test-secret", "access_token": None, **changes}
+        self.settings.update(values)
         self.settings.save()
 
     def shopify_answers(self, *answers):
         return patch.object(access_token.urllib.request, "urlopen", side_effect=answers)
 
-    def get_session_token(self, **options) -> str:
-        with shopify_session(self.settings, **options):
+    def get_session_token(self) -> str:
+        """The token of a new session, as a new job reads the settings."""
+        with shopify_session(self.read_settings()):
             return shopify.ShopifyResource.get_headers()["X-Shopify-Access-Token"]
 
+    def read_settings(self):
+        return frappe.get_doc(setup.SETTINGS, self.settings.name)
+
+    def set_hours_left(self, hours: int) -> None:
+        expires_on = add_to_date(now_datetime(), hours=hours)
+        self.settings.db_set("access_token_expires_on", expires_on, update_modified=False)
+
+
+class TestAccessToken(TokenTestCase):
     def test_store_without_a_client_id_uses_its_access_token(self):
+        with self.shopify_answers() as urlopen:
+            self.assertEqual(self.get_session_token(), "test-token")
+
+        urlopen.assert_not_called()
+
+    def test_permanent_token_stays_when_a_client_id_is_added(self):
+        self.use_client_id(access_token=setup.MASK)
+
         with self.shopify_answers() as urlopen:
             self.assertEqual(self.get_session_token(), "test-token")
 
@@ -66,51 +82,114 @@ class TestAccessToken(ShopifyTestCase):
             {"grant_type": "client_credentials", "client_id": "test-id", "client_secret": "test-secret"},
         )
 
-    def test_token_is_used_again_until_it_is_renewed(self):
+    def test_token_is_saved_encrypted_with_its_expiry(self):
+        self.use_client_id()
+
+        with self.shopify_answers(token_answer("day-1")):
+            setup.generate_token(self.settings.name)
+
+        settings = self.read_settings()
+        self.assertEqual(settings.access_token, setup.MASK)
+        self.assertEqual(settings.get_password("access_token"), "day-1")
+        hours = time_diff_in_hours(settings.access_token_expires_on, now_datetime())
+        self.assertAlmostEqual(hours, 24, delta=0.1)
+
+    def test_saved_token_is_used_until_it_ends_soon(self):
         self.use_client_id()
 
         with self.shopify_answers(token_answer("day-1"), token_answer("day-2")):
             self.assertEqual(self.get_session_token(), "day-1")
             self.assertEqual(self.get_session_token(), "day-1")
-            self.assertEqual(self.get_session_token(renew_token=True), "day-2")
+            self.set_hours_left(0)
+            self.assertEqual(self.get_session_token(), "day-2")
 
-    def test_token_leaves_the_cache_before_it_expires(self):
+    def test_job_renews_only_a_token_that_ends_soon(self):
         self.use_client_id()
 
+        with self.shopify_answers(token_answer("day-1"), token_answer("day-2")) as urlopen:
+            setup.generate_token(self.settings.name)
+            access_token.renew_tokens_job()
+            self.assertEqual(urlopen.call_count, 1)
+            self.set_hours_left(2)
+            access_token.renew_tokens_job()
+
+        self.assertEqual(self.read_settings().get_password("access_token"), "day-2")
+
+    def test_job_leaves_a_permanent_token(self):
+        self.use_client_id(access_token="permanent")
+
+        with self.shopify_answers() as urlopen:
+            access_token.renew_tokens_job()
+
+        urlopen.assert_not_called()
+
+    def test_job_reports_a_refusal(self):
+        self.use_client_id()
         with self.shopify_answers(token_answer("day-1")):
-            self.get_session_token()
+            setup.generate_token(self.settings.name)
+        self.set_hours_left(2)
 
-        cache = frappe.cache
-        left = cache.ttl(cache.make_key(access_token.get_cache_key(DOMAIN)))
-        self.assertGreater(left, 0)
-        self.assertLessEqual(left, DAY - access_token.RENEW_BEFORE)
+        with self.shopify_answers(http_error(400)):
+            access_token.renew_tokens_job()
 
-    def test_token_that_ends_soon_is_not_kept(self):
-        self.use_client_id()
-
-        with self.shopify_answers(token_answer("short-1", 600), token_answer("short-2", 600)):
-            self.assertEqual(self.get_session_token(), "short-1")
-            self.assertEqual(self.get_session_token(), "short-2")
+        title = f"Shopify {self.settings.name}: access token not renewed"
+        self.assertTrue(frappe.db.exists("Error Log", {"method": title}))
 
     def test_new_client_secret_gets_a_new_token(self):
         self.use_client_id()
 
         with self.shopify_answers(token_answer("old"), token_answer("new")):
             self.get_session_token()
-            self.settings.client_secret = "other-secret"
-            self.settings.save()
+            settings = self.read_settings()
+            settings.client_secret = "other-secret"
+            settings.save()
             self.assertEqual(self.get_session_token(), "new")
 
-    def test_token_that_shopify_refuses_is_forgotten(self):
+    def test_save_of_an_old_form_keeps_the_new_expiry(self):
+        self.use_client_id()
+        with self.shopify_answers(token_answer("day-1")):
+            setup.generate_token(self.settings.name)
+        saved = self.read_settings().access_token_expires_on
+
+        form = self.read_settings()
+        form.access_token_expires_on = None
+        form.save()
+
+        self.assertEqual(self.read_settings().access_token_expires_on, saved)
+
+    def test_token_that_the_user_enters_has_no_expiry(self):
+        self.use_client_id()
+        with self.shopify_answers(token_answer("day-1")):
+            setup.generate_token(self.settings.name)
+
+        settings = self.read_settings()
+        settings.access_token = "permanent"
+        settings.save()
+
+        self.assertIsNone(self.read_settings().access_token_expires_on)
+        self.assertEqual(self.get_session_token(), "permanent")
+
+    def refuse_token(self, settings) -> int:
+        """Shopify answers a call with 401. Returns the number of calls."""
+        with patch.object(client, "post_graphql", side_effect=http_error(401)) as post:
+            with shopify_session(settings):
+                self.assertRaises(ShopifyAPIError, execute_graphql, "query { shop { name } }")
+        return post.call_count
+
+    def test_token_that_shopify_refuses_is_replaced(self):
         self.use_client_id()
 
         with self.shopify_answers(token_answer("old"), token_answer("new")):
-            with shopify_session(self.settings):
-                with patch.object(client, "post_graphql", side_effect=http_error(401)) as post:
-                    self.assertRaises(ShopifyAPIError, execute_graphql, "query { shop { name } }")
+            self.get_session_token()
+            self.assertEqual(self.refuse_token(self.read_settings()), 1)  # a retry would be refused again
             self.assertEqual(self.get_session_token(), "new")
 
-        self.assertEqual(post.call_count, 1)  # the same token would be refused again
+    def test_refusal_of_a_typed_token_keeps_the_saved_one(self):
+        self.use_client_id(access_token="permanent")
+
+        self.refuse_token(setup.get_connection({"access_token": "typed"}, self.settings.name))
+
+        self.assertIsNone(self.read_settings().access_token_expires_on)
 
     def test_refusal_says_what_to_do(self):
         self.use_client_id()
@@ -143,40 +222,65 @@ class TestAccessToken(ShopifyTestCase):
         self.assertRaises(frappe.ValidationError, self.settings.save)
 
 
-class TestSetupCredentials(ShopifyTestCase):
-    def get_token_source(self, values: dict, name: str | None = None) -> str:
-        connection = setup.get_connection({"api_version": "2026-07", **values}, name)
-        return connection.get_password("client_secret" if connection.client_id else "access_token")
+class TestSetupCredentials(TokenTestCase):
+    def get_token(self, values: dict, name: str | None = None) -> str:
+        return setup.get_connection({"api_version": "2026-07", **values}, name).get_password("access_token")
 
     def test_new_store_connects_with_a_client_id(self):
         values = {"shop_name": "new-shop", "client_id": "test-id", "client_secret": "typed"}
 
-        self.assertEqual(self.get_token_source(values), "typed")
+        with self.shopify_answers(token_answer("day-1")) as urlopen:
+            self.assertEqual(self.get_token(values), "day-1")
+
+        self.assertIn("client_secret=typed", urlopen.call_args.args[0].data.decode())
 
     def test_client_id_without_a_secret_is_refused(self):
-        values = {"shop_name": "new-shop", "client_id": "test-id", "access_token": "typed"}
+        values = {"shop_name": "new-shop", "client_id": "test-id"}
 
-        self.assertRaises(frappe.ValidationError, self.get_token_source, values)
+        self.assertRaises(frappe.ValidationError, self.get_token, values)
 
-    def test_masked_secret_is_the_saved_one(self):
-        self.settings.update({"client_id": "test-id", "client_secret": "saved"})
-        self.settings.save()
+    def test_typed_secret_is_tested_without_a_save(self):
+        self.use_client_id(access_token="permanent")
 
-        self.assertEqual(self.get_token_source({"client_secret": setup.MASK}, self.settings.name), "saved")
+        with self.shopify_answers(token_answer("day-1")):
+            self.assertEqual(self.get_token({"client_secret": "typed"}, self.settings.name), "day-1")
+
+        self.assertEqual(self.read_settings().get_password("access_token"), "permanent")
+
+    def test_masked_credentials_are_the_saved_ones(self):
+        self.use_client_id(access_token="permanent")
+        values = {"client_id": "test-id", "client_secret": setup.MASK, "access_token": setup.MASK}
+
+        self.assertEqual(self.get_token(values, self.settings.name), "permanent")
+
+    def test_connection_with_missing_scopes_tries_a_new_token(self):
+        self.use_client_id()
+        responses = [shop_response(), shop_response("read_orders")]
+
+        with self.shopify_answers(token_answer("old"), token_answer("new")):
+            setup.generate_token(self.settings.name)
+            with patch.object(setup, "execute_graphql", side_effect=responses):
+                result = setup.test_connection({}, self.settings.name)
+
+        self.assertEqual(result["missing_scopes"], [])
+        self.assertEqual(self.read_settings().get_password("access_token"), "new")
 
     def test_refusal_of_shopify_is_shown(self):
-        values = {
-            "shop_name": "new-shop",
-            "api_version": "2026-07",
-            "client_id": "test-id",
-            "client_secret": "typed",
-        }
-        with patch.object(access_token.urllib.request, "urlopen", side_effect=http_error(400)):
-            self.assertRaises(frappe.ValidationError, setup.test_connection, values)
+        self.use_client_id()
+
+        with self.shopify_answers(http_error(400), http_error(400)):
+            self.assertRaises(frappe.ValidationError, setup.test_connection, {}, self.settings.name)
+            self.assertRaises(frappe.ValidationError, setup.generate_token, self.settings.name)
+
+    def test_generate_needs_a_client_id(self):
+        self.assertRaises(frappe.ValidationError, setup.generate_token, self.settings.name)
+
+    def test_generate_needs_write_permission(self):
+        with self.set_user("Guest"):
+            self.assertRaises(frappe.PermissionError, setup.generate_token, self.settings.name)
 
     def test_store_values_mask_the_client_secret(self):
-        self.settings.update({"client_id": "test-id", "client_secret": "saved"})
-        self.settings.save()
+        self.use_client_id()
 
         values = setup.get_store(self.settings.name)
 
