@@ -10,8 +10,8 @@ const STEPS = [
 	{
 		key: "connect",
 		title: __("Connect"),
-		intro: __("The shop and the Admin API access token of its Shopify app."),
-		fields: ["shop_name", "api_version", "access_token"],
+		intro: __("The shop and its Shopify app. Enter the Client ID and the Client Secret, or a permanent Access Token."),
+		fields: ["shop_name", "api_version", "access_token", "client_id", "client_secret"],
 	},
 	{
 		key: "orders",
@@ -39,7 +39,7 @@ const STEPS = [
 			[__("Payouts"), ["sync_payouts"]],
 			[__("Stock Sync"), ["sync_stock", "stock_sync_minutes", "stock_zero_empty"]],
 			[__("Fulfillment"), ["move_fulfillment_orders", "send_shipment_tracking", "notify_customer"]],
-			[__("Order Edit Webhook"), ["order_edit_webhook", "client_secret"]],
+			[__("Order Edit Webhook"), ["order_edit_webhook"]],
 			[__("Missing Records"), ["auto_create_items", "auto_create_address", "auto_create_accounts", "default_item_group", "default_uom", "shopify_expense_parent_account"]],
 			[__("Order Options"), ["map_extra_details", "support_prices_with_tax", "split_discounts_by_item", "skip_orders_on_hold", "skip_3pl_orders"]],
 		],
