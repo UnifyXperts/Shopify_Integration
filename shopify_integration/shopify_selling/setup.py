@@ -11,11 +11,8 @@ import os
 import frappe
 from frappe import _
 
-from .access_token import ShopifyTokenError
-from .client import check_api_version, execute_graphql, shopify_session
-
-SETTINGS = "Shopify Integration Settings"
-MASK = "*" * 10  # what the page shows for a saved access token
+from .access_token import MASK, SETTINGS, ShopifyTokenError, generate_access_token, request_token
+from .client import ShopifyAPIError, check_api_version, execute_graphql, shopify_session
 
 # nosemgrep - a fixed file name beside this module, no user input
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "setup.graphql")) as f:
@@ -151,65 +148,93 @@ def save_store(values: str | dict, name: str | None = None) -> str:
 @frappe.whitelist(methods=["POST"])
 def test_connection(values: str | dict, name: str | None = None) -> dict:
     """Ask Shopify for the shop and the scopes of the access token. Lists the scopes that the features miss."""
-    connection = get_connection(parse_values(values), name)
-    try:
-        # A new token, because a token keeps the scopes that the app had when Shopify gave it.
-        with shopify_session(connection, renew_token=True):
-            data = execute_graphql(SETUP_QUERIES, operation_name="SetupShop")["data"]
-    except ShopifyTokenError as e:
-        frappe.throw(str(e), title=_("No Access Token From Shopify"))
-
-    granted = {scope["handle"] for scope in data["currentAppInstallation"]["accessScopes"]}
+    values = parse_values(values)
+    data = ask_shopify(values, name, "SetupShop")
+    missing = get_missing_scopes(values, get_granted_scopes(data))
+    if missing and name and frappe.db.get_value(SETTINGS, name, "access_token_expires_on"):
+        generate_token(name)  # the saved token can be older than the scopes
+        data = ask_shopify(values, name, "SetupShop")
+        missing = get_missing_scopes(values, get_granted_scopes(data))
     return {
         "shop": data["shop"]["name"],
         "currency": data["shop"]["currencyCode"],
-        "missing_scopes": get_missing_scopes(parse_values(values), granted),
+        "missing_scopes": missing,
     }
 
 
 @frappe.whitelist(methods=["POST"])
 def get_locations(values: str | dict, name: str | None = None) -> list[dict]:
     """The active locations of the shop: [{location_id, name}]. The ID is the number at the end of the location address."""
-    connection = get_connection(parse_values(values), name)
-    try:
-        with shopify_session(connection):
-            data = execute_graphql(SETUP_QUERIES, operation_name="SetupLocations")["data"]
-    except ShopifyTokenError as e:
-        frappe.throw(str(e), title=_("No Access Token From Shopify"))
+    data = ask_shopify(parse_values(values), name, "SetupLocations")
     return [
         {"location_id": node["id"].rsplit("/", 1)[-1], "name": node["name"]}
         for node in data["locations"]["nodes"]
     ]
 
 
-def get_connection(values: dict, name: str | None) -> frappe._dict:
-    """The shop, the API version and the credentials for a Shopify session. A masked password is the saved one."""
-    passwords = {field: values.get(field) for field in PASSWORD_FIELDS}
-    client_id = values.get("client_id")
+@frappe.whitelist(methods=["POST"])
+def generate_token(settings_name: str) -> None:
+    """The Generate Access Token button. Gets a token with the saved Client ID and saves it."""
+    settings = frappe.get_doc(SETTINGS, check_name(settings_name))
+    settings.check_permission("write")
+    try:
+        generate_access_token(settings)
+    except ShopifyTokenError as e:
+        frappe.throw(str(e), title=_("No Access Token From Shopify"))
+
+
+def ask_shopify(values: dict, name: str | None, operation: str) -> dict:
+    """Run one setup query. The page shows what Shopify refused."""
+    try:
+        with shopify_session(get_connection(values, name)):
+            return execute_graphql(SETUP_QUERIES, operation_name=operation)["data"]
+    except ShopifyTokenError as e:
+        frappe.throw(str(e), title=_("No Access Token From Shopify"))
+    except ShopifyAPIError as e:
+        frappe.throw(str(e), title=_("Shopify Refused the Connection"))
+
+
+def get_connection(values: dict, name: str | None):
+    """The settings for a Shopify session: the saved ones, or the credentials that are typed and not saved."""
     if name:
-        doc = frappe.get_doc(SETTINGS, check_name(name))
-        doc.check_permission("write")
-        for field, value in passwords.items():
-            if not value or value == MASK:
-                passwords[field] = doc.get_password(field, raise_exception=False)
-        shop_name = doc.shop_name
-        client_id = values.get("client_id", doc.client_id)
+        saved = frappe.get_doc(SETTINGS, check_name(name))
+        saved.check_permission("write")
+        saved.api_version = values.get("api_version") or saved.api_version
     else:
         frappe.has_permission(SETTINGS, "create", throw=True)
-        shop_name = values.get("shop_name")
+        saved = frappe.new_doc(SETTINGS)
+        saved.update({"shop_name": values.get("shop_name"), "api_version": values.get("api_version")})
 
-    api_version = values.get("api_version")
-    secret = passwords["client_secret" if client_id else "access_token"]
-    if not (shop_name and api_version and secret and secret != MASK):
+    token = get_typed(values, "access_token")
+    secret = get_typed(values, "client_secret")
+    client_id = values.get("client_id") or saved.client_id
+    if not token and (secret or client_id != saved.client_id):
+        secret = secret or saved.get_password("client_secret", raise_exception=False)
+        if saved.shop_name and client_id and secret:
+            token = request_token(saved.shop_name, client_id, secret)["access_token"]
+
+    if not (saved.shop_name and saved.api_version and (token or saved.access_token or (name and client_id))):
         frappe.throw(
             _(
                 "Enter the Shop Name, the API Version, and the Client ID with its Client Secret or an Access Token."
             )
         )
-    check_api_version(api_version)
+    check_api_version(saved.api_version)
+    if not token:
+        return saved
     return frappe._dict(
-        shop_name=shop_name, api_version=api_version, client_id=client_id, get_password=passwords.get
+        shop_name=saved.shop_name, api_version=saved.api_version, get_password=lambda field: token
     )
+
+
+def get_typed(values: dict, field: str) -> str | None:
+    """A password that the user typed. The mask stands for the saved one."""
+    value = values.get(field)
+    return value if value and set(value) != {"*"} else None
+
+
+def get_granted_scopes(data: dict) -> set[str]:
+    return {scope["handle"] for scope in data["currentAppInstallation"]["accessScopes"]}
 
 
 def get_missing_scopes(values: dict, granted: set[str]) -> list[str]:

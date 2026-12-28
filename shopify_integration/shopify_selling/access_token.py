@@ -1,9 +1,9 @@
 """
 The Admin API access token of a store.
 
-A Shopify app of the Dev Dashboard has no permanent token. Its Client ID and Client Secret get one that
-lasts 24 hours. The token is kept in the cache and renewed before it ends. A store without a Client ID
-uses the permanent Access Token of its settings.
+The Access Token field holds the token that is used. Without an Access Token Expires On, it is a permanent
+token that a user entered. A token that the Client ID and the Client Secret got lasts 24 hours. An hourly
+job renews it, and a session renews it too if the job did not run.
 """
 
 import json
@@ -12,49 +12,90 @@ import urllib.parse
 import urllib.request
 
 import frappe
+import shopify
 from frappe import _
-from frappe.utils import cint
-from frappe.utils.data import sha256_hash
+from frappe.utils import add_to_date, cint, get_datetime, now_datetime
+from frappe.utils.password import set_encrypted_password
 
+from .alerts import report_failure
+
+SETTINGS = "Shopify Integration Settings"
+MASK = "*" * 10  # what the settings show for a saved password
 TIMEOUT = 30  # seconds that a token request waits for Shopify
-RENEW_BEFORE = 60 * 60  # seconds before the end of a token, so a long job does not lose it
+SESSION_HOURS = 1  # a session starts with a token that lasts at least this long
+JOB_HOURS = 3  # the hourly job renews earlier, so a session seldom has to
 
 
 class ShopifyTokenError(Exception):
     """Shopify gave no access token. The message is for the user."""
 
 
-def get_access_token(settings, domain: str, renew: bool = False) -> str:
-    """The token for the shop at this domain. With renew, ask Shopify even if the cache has one."""
-    if not settings.client_id:
-        return settings.get_password("access_token")
+def renew_tokens_job() -> None:
+    """Every hour: renew the tokens that end soon."""
+    filters = [
+        ["enabled", "=", 1],
+        ["client_id", "is", "set"],
+        ["access_token_expires_on", "is", "set"],  # Frappe counts an empty time as an early one
+        ["access_token_expires_on", "<", add_to_date(now_datetime(), hours=JOB_HOURS)],
+    ]
+    for name in frappe.get_all(SETTINGS, filters, pluck="name"):
+        settings = frappe.get_doc(SETTINGS, name)
+        try:
+            generate_access_token(settings)
+        except ShopifyTokenError as e:
+            report_failure(settings, f"Shopify {name}: access token not renewed", str(e))
+        frappe.db.commit()  # nosemgrep - each store is renewed on its own
 
-    secret = settings.get_password("client_secret")
-    # A change of the Client ID or the Client Secret must not go on with the token of the old ones.
-    credentials = sha256_hash(f"{settings.client_id}:{secret}")
-    cached = None if renew else frappe.cache.get_value(get_cache_key(domain), expires=True)
-    if cached and cached["credentials"] == credentials:
-        return cached["token"]
 
-    answer = request_token(domain, settings.client_id, secret)
-    lifetime = cint(answer.get("expires_in")) - RENEW_BEFORE
-    if lifetime > 0:
-        frappe.cache.set_value(
-            get_cache_key(domain),
-            {"credentials": credentials, "token": answer["access_token"]},
-            expires_in_sec=lifetime,
+def get_access_token(settings) -> str:
+    """The saved token, or a new one if there is none or it ends soon."""
+    if settings.client_id and (not settings.access_token or ends_soon(settings.access_token_expires_on)):
+        return generate_access_token(settings)
+    return settings.get_password("access_token")
+
+
+def generate_access_token(settings) -> str:
+    """Get a token with the Client ID and save it in the settings."""
+    if not (settings.client_id and settings.client_secret):
+        raise ShopifyTokenError(_("Enter the Client ID and the Client Secret, then save."))
+
+    answer = request_token(settings.shop_name, settings.client_id, settings.get_password("client_secret"))
+    token = answer["access_token"]
+    values = {
+        "access_token": MASK,
+        "access_token_expires_on": add_to_date(now_datetime(), seconds=cint(answer.get("expires_in"))),
+    }
+    # Not a save of the document: that would validate the other settings, and a sync must not depend on them.
+    set_encrypted_password(SETTINGS, settings.name, token, "access_token")
+    frappe.db.set_value(SETTINGS, settings.name, values, update_modified=False)
+    settings.update(values)
+    return token
+
+
+def expire_access_token(shop_name: str, token: str) -> None:
+    """Shopify refused this token, for example after a new Client Secret. The next session gets a new one."""
+    settings = frappe.db.get_value(
+        SETTINGS, {"shop_name": shop_name, "client_id": ["is", "set"]}, ["name", "access_token"], as_dict=True
+    )
+    if not (settings and settings.access_token):
+        return
+    # The refused token can be one that a user only tests, or one that is replaced already.
+    if frappe.get_doc(SETTINGS, settings.name).get_password("access_token", raise_exception=False) == token:
+        frappe.db.set_value(
+            SETTINGS, settings.name, "access_token_expires_on", now_datetime(), update_modified=False
         )
-    return answer["access_token"]
 
 
-def forget_access_token(domain: str) -> None:
-    """Shopify refused the token, for example after a new Client Secret. The next session gets a new one."""
-    frappe.cache.delete_value(get_cache_key(domain))
+def ends_soon(expires_on) -> bool:
+    return bool(expires_on) and get_datetime(expires_on) < add_to_date(now_datetime(), hours=SESSION_HOURS)
 
 
-def request_token(domain: str, client_id: str, client_secret: str) -> dict:
+def request_token(shop_name: str, client_id: str, client_secret: str) -> dict:
     """The answer of Shopify: access_token, scope and expires_in (seconds)."""
     data = {"grant_type": "client_credentials", "client_id": client_id, "client_secret": client_secret}
+    domain = shopify.Session(
+        shop_name, "unstable"
+    ).url  # always a myshopify.com address; the version is not used
     request = urllib.request.Request(
         f"https://{domain}/admin/oauth/access_token",
         urllib.parse.urlencode(data).encode(),
@@ -90,7 +131,3 @@ def get_refusal(status: int, body: str) -> str:
         if reason in body:
             return message
     return _("Shopify refused the Client ID and the Client Secret (HTTP {0}). Check both.").format(status)
-
-
-def get_cache_key(domain: str) -> str:
-    return f"shopify_access_token:{domain}"
