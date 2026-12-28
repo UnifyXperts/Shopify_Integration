@@ -25,6 +25,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_to_date, cint, now_datetime
 
+from .access_token import ShopifyTokenError
 from .alerts import OrderError, report_failure
 from .client import execute_graphql, shopify_session
 from .locations import get_location_id
@@ -98,15 +99,21 @@ class StockSync:
         self.failed = 0
 
     def run(self) -> None:
-        with shopify_session(self.settings):
-            for location, rows in self.locations.items():
-                try:
-                    self.sync_location(location, rows)
-                except Exception as e:  # noqa: BLE001 - reported to the user, not raised
-                    self.failed += 1
-                    message = str(e) if isinstance(e, OrderError) else frappe.get_traceback()
-                    report_failure(self.settings, f"Shopify {self.settings.name}: stock not synced", message)
-                    frappe.db.commit()  # nosemgrep
+        try:
+            with shopify_session(self.settings):
+                for location, rows in self.locations.items():
+                    try:
+                        self.sync_location(location, rows)
+                    except Exception as e:  # noqa: BLE001 - reported to the user, not raised
+                        self.report(e)
+        except ShopifyTokenError as e:
+            self.report(e)
+
+    def report(self, error: Exception) -> None:
+        self.failed += 1
+        message = str(error) if isinstance(error, OrderError) else frappe.get_traceback()
+        report_failure(self.settings, f"Shopify {self.settings.name}: stock not synced", message)
+        frappe.db.commit()  # nosemgrep
 
     def sync_location(self, location: str, rows: list[dict]) -> None:
         name = get_shopify_quantity_name(rows)
