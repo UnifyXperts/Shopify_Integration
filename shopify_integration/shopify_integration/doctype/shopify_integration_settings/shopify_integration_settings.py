@@ -13,6 +13,8 @@ class ShopifyIntegrationSettings(Document):
     def validate(self):
         self.api_version = (self.api_version or "").strip() or None
         check_api_version(self.api_version)
+        if (self.client_id or self.order_edit_webhook) and not self.client_secret:
+            frappe.throw(_("Enter the Client Secret. The Client ID and the order edit webhook need it."))
 
         if self.default_tax_charge_type == "On Net Total" and not self.auto_create_accounts:
             frappe.throw(

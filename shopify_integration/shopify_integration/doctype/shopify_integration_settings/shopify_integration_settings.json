@@ -11,6 +11,10 @@
   "shop_name",
   "column_break_connection",
   "api_version",
+  "access_section",
+  "client_id",
+  "client_secret",
+  "column_break_access",
   "access_token",
   "order_sync_tab",
   "sales_order_section",
@@ -31,7 +35,6 @@
   "order_edit_webhook",
   "order_edit_webhook_endpoint",
   "column_break_webhook",
-  "client_secret",
   "register_webhook",
   "errors_section",
   "error_alert_email",
@@ -149,11 +152,33 @@
    "mandatory_depends_on": "enabled"
   },
   {
-   "description": "The Admin API access token of the Shopify app. It needs the read_orders scope.",
+   "fieldname": "access_section",
+   "fieldtype": "Section Break",
+   "label": "Shopify App"
+  },
+  {
+   "description": "From the Settings of the app in the Shopify Dev Dashboard. With the Client Secret, it gets an access token and renews it before it expires.",
+   "fieldname": "client_id",
+   "fieldtype": "Data",
+   "label": "Client ID"
+  },
+  {
+   "description": "The Client Secret of the Shopify app. Shopify also signs each webhook with it.",
+   "fieldname": "client_secret",
+   "fieldtype": "Password",
+   "label": "Client Secret",
+   "mandatory_depends_on": "eval:doc.client_id || doc.order_edit_webhook"
+  },
+  {
+   "fieldname": "column_break_access",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Only for a Shopify app that has a permanent Admin API access token. It is not used when Client ID is set.",
    "fieldname": "access_token",
    "fieldtype": "Password",
    "label": "Access Token",
-   "mandatory_depends_on": "enabled"
+   "mandatory_depends_on": "eval:doc.enabled && !doc.client_id"
   },
   {
    "fieldname": "order_sync_tab",
@@ -271,14 +296,6 @@
   {
    "fieldname": "column_break_webhook",
    "fieldtype": "Column Break"
-  },
-  {
-   "depends_on": "order_edit_webhook",
-   "description": "The client secret of the Shopify app. Shopify signs each webhook with it.",
-   "fieldname": "client_secret",
-   "fieldtype": "Password",
-   "label": "Client Secret",
-   "mandatory_depends_on": "order_edit_webhook"
   },
   {
    "depends_on": "order_edit_webhook",
@@ -827,7 +844,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-15 10:00:00.000000",
+ "modified": "2026-12-28 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Shopify Integration",
  "name": "Shopify Integration Settings",
