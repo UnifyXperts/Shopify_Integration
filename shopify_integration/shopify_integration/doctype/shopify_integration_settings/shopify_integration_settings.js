@@ -39,6 +39,47 @@ frappe.ui.form.on("Shopify Integration Settings", {
 		}
 	},
 
+	generate_access_token(frm) {
+		const is_permanent = frm.doc.access_token && !frm.doc.access_token_expires_on;
+		frm.events.call_when_saved(frm, {
+			confirm:
+				is_permanent &&
+				__("Replace the saved Access Token? It has no expiry time, and Shopify may not show it again."),
+			method: "shopify_integration.shopify_selling.setup.generate_token",
+			freeze_message: __("Getting an access token from Shopify..."),
+			message: __("The access token is saved."),
+			reload: true,
+		});
+	},
+
+	test_connection(frm) {
+		if (frm.is_dirty()) {
+			frappe.msgprint(__("Save the changes first."));
+			return;
+		}
+		const features = ["sync_stock", "move_fulfillment_orders", "sync_payouts", "send_shipment_tracking"];
+		const values = Object.fromEntries(features.map((field) => [field, frm.doc[field]]));
+		frappe
+			.call({
+				method: "shopify_integration.shopify_selling.setup.test_connection",
+				args: { values, name: frm.doc.name },
+				freeze: true,
+				freeze_message: __("Asking Shopify..."),
+			})
+			.then(({ message: r }) => {
+				const missing = r.missing_scopes.length;
+				const scopes = missing
+					? __("The access token misses these scopes: {0}. Add them in the Shopify app and approve them in the store. Then test again.", [r.missing_scopes.join(", ")])
+					: __("The access token has the scopes that the selected features need.");
+				frappe.msgprint({
+					title: __("Connected to Shopify"),
+					indicator: missing ? "orange" : "green",
+					message: `<p>${__("Connected to {0} ({1}).", [frappe.utils.escape_html(r.shop), r.currency])}</p><p>${scopes}</p>`,
+				});
+				frm.reload_doc(); // the test can renew the token
+			});
+	},
+
 	sync_orders(frm) {
 		frm.events.call_when_saved(frm, {
 			confirm: __("Import all Shopify orders since {0} as Sales Orders?", [
@@ -117,19 +158,19 @@ frappe.ui.form.on("Shopify Integration Settings", {
 		});
 	},
 
-	call_when_saved(frm, { method, freeze_message, message, confirm }) {
+	call_when_saved(frm, { method, freeze_message, message, confirm, reload }) {
 		if (frm.is_dirty()) {
 			frappe.msgprint(__("Save the changes first."));
 			return;
 		}
 		if (confirm) {
-			frappe.confirm(confirm, () => frm.events.call_method(frm, { method, freeze_message, message }));
+			frappe.confirm(confirm, () => frm.events.call_method(frm, { method, freeze_message, message, reload }));
 			return;
 		}
-		frm.events.call_method(frm, { method, freeze_message, message });
+		frm.events.call_method(frm, { method, freeze_message, message, reload });
 	},
 
-	call_method(frm, { method, freeze_message, message }) {
+	call_method(frm, { method, freeze_message, message, reload }) {
 		frappe.call({
 			method,
 			args: { settings_name: frm.doc.name },
@@ -137,6 +178,7 @@ frappe.ui.form.on("Shopify Integration Settings", {
 			freeze_message,
 			callback() {
 				frappe.show_alert({ message, indicator: "green" });
+				if (reload) frm.reload_doc();
 			},
 		});
 	},

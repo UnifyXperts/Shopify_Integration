@@ -395,7 +395,7 @@ class SetupWizard {
 			freeze_message: __("Asking Shopify..."),
 		}).then(({ message: r }) => {
 			const scopes = r.missing_scopes.length
-				? `<div class="text-warning">${__("The access token misses these scopes: {0}. Add them in the Shopify app, then update the app.", [r.missing_scopes.join(", ")])}</div>`
+				? `<div class="text-warning">${__("The access token misses these scopes: {0}. Add them in the Shopify app, and approve them in the store. Then test again.", [r.missing_scopes.join(", ")])}</div>`
 				: `<div class="text-muted">${__("The access token has the scopes that the selected features need.")}</div>`;
 			$result.html(`<div class="ss-result">
 				<div class="text-success">${__("Connected to {0} ({1}).", [frappe.utils.escape_html(r.shop), r.currency])}</div>${scopes}</div>`);
