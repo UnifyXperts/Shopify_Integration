@@ -7,12 +7,16 @@ Run every call inside `with shopify_session(settings):`. The session is cleared 
 import json
 import re
 import time
+import urllib.error
+import urllib.parse
 import urllib.request
 from contextlib import contextmanager
 
 import frappe
 import shopify
 from frappe import _
+
+from .access_token import forget_access_token, get_access_token
 
 TIMEOUT = 60  # seconds that a call waits for Shopify
 # Shopify releases a stable Admin API version each quarter, named by its year and month.
@@ -31,8 +35,9 @@ def check_api_version(version: str | None) -> None:
 
 
 @contextmanager
-def shopify_session(settings):
-    session = shopify.Session(settings.shop_name, settings.api_version, settings.get_password("access_token"))
+def shopify_session(settings, renew_token: bool = False):
+    session = shopify.Session(settings.shop_name, settings.api_version)
+    session.token = get_access_token(settings, session.url, renew_token)
     shopify.ShopifyResource.activate_session(session)
     try:
         yield
@@ -52,6 +57,11 @@ def execute_graphql(
         is_last_attempt = attempt == max_retries
         try:
             response = json.loads(post_graphql(query, variables or {}, operation_name))
+        except urllib.error.HTTPError as e:
+            if e.code == 401:
+                forget_access_token(urllib.parse.urlsplit(e.url).hostname)
+            if e.code == 401 or is_last_attempt:
+                raise ShopifyAPIError(f"Shopify API call failed after {attempt} attempts: {e}") from e
         except Exception as e:  # the library raises many kinds of network errors
             if is_last_attempt:
                 raise ShopifyAPIError(f"Shopify API call failed after {attempt} attempts: {e}") from e
