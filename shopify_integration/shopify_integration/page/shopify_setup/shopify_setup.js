@@ -259,7 +259,20 @@ class SetupWizard {
 	check_step() {
 		const step = this.steps[this.index];
 		if (!this.groups[step.key].get_values()) return false;
+		if (step.key === "connect") return this.check_credentials();
 		return step.key === "locations" ? this.check_locations() : true;
+	}
+
+	// The store needs a Client ID with its Client Secret, or an Access Token. Say it on this step, not at the save.
+	check_credentials() {
+		const { client_id, client_secret, access_token } = this.get_values();
+		if (client_id ? client_secret : access_token) return true;
+		frappe.msgprint(
+			client_id
+				? __("Enter the Client Secret of the Shopify app.")
+				: __("Enter the Client ID and the Client Secret, or an Access Token.")
+		);
+		return false;
 	}
 
 	// The settings refuse Sync Stock Levels without a location to sync. Say it on this step, not at the save.
