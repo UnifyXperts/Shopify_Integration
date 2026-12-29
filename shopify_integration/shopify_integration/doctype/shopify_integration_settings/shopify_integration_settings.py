@@ -4,7 +4,7 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import cint
+from frappe.utils import cint, now_datetime
 
 from shopify_integration.shopify_selling.client import check_api_version
 
@@ -13,6 +13,9 @@ class ShopifyIntegrationSettings(Document):
     def validate(self):
         self.api_version = (self.api_version or "").strip() or None
         check_api_version(self.api_version)
+        if (self.client_id or self.order_edit_webhook) and not self.client_secret:
+            frappe.throw(_("Enter the Client Secret. The Client ID and the order edit webhook need it."))
+        self.set_token_expiry()
 
         if self.default_tax_charge_type == "On Net Total" and not self.auto_create_accounts:
             frappe.throw(
@@ -60,6 +63,18 @@ class ShopifyIntegrationSettings(Document):
                     company=company,
                     enqueue_after_commit=True,
                 )
+
+    def set_token_expiry(self) -> None:
+        """Keep the saved time, because a form that was open during a renewal has an old one."""
+        saved = self.get_doc_before_save()
+        expires_on = saved.access_token_expires_on if saved else None
+        if not self.access_token or not self.is_dummy_password(self.access_token):
+            expires_on = None  # no token, or a permanent one that the user entered
+        elif expires_on and (
+            self.client_id != saved.client_id or not self.is_dummy_password(self.client_secret or "*")
+        ):
+            expires_on = now_datetime()  # the token of the old credentials
+        self.access_token_expires_on = expires_on
 
     def validate_stock_sync(self) -> None:
         # Imported here: the stock module imports the Shopify client.

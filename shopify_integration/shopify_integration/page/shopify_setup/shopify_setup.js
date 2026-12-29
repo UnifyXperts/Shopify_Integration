@@ -10,8 +10,8 @@ const STEPS = [
 	{
 		key: "connect",
 		title: __("Connect"),
-		intro: __("The shop and the Admin API access token of its Shopify app."),
-		fields: ["shop_name", "api_version", "access_token"],
+		intro: __("The shop and its Shopify app. Enter the Client ID and the Client Secret, or a permanent Access Token."),
+		fields: ["shop_name", "api_version", "access_token", "client_id", "client_secret"],
 	},
 	{
 		key: "orders",
@@ -39,7 +39,7 @@ const STEPS = [
 			[__("Payouts"), ["sync_payouts"]],
 			[__("Stock Sync"), ["sync_stock", "stock_sync_minutes", "stock_zero_empty"]],
 			[__("Fulfillment"), ["move_fulfillment_orders", "send_shipment_tracking", "notify_customer"]],
-			[__("Order Edit Webhook"), ["order_edit_webhook", "client_secret"]],
+			[__("Order Edit Webhook"), ["order_edit_webhook"]],
 			[__("Missing Records"), ["auto_create_items", "auto_create_address", "auto_create_accounts", "default_item_group", "default_uom", "shopify_expense_parent_account"]],
 			[__("Order Options"), ["map_extra_details", "support_prices_with_tax", "split_discounts_by_item", "skip_orders_on_hold", "skip_3pl_orders"]],
 		],
@@ -259,7 +259,20 @@ class SetupWizard {
 	check_step() {
 		const step = this.steps[this.index];
 		if (!this.groups[step.key].get_values()) return false;
+		if (step.key === "connect") return this.check_credentials();
 		return step.key === "locations" ? this.check_locations() : true;
+	}
+
+	// The store needs a Client ID with its Client Secret, or an Access Token. Say it on this step, not at the save.
+	check_credentials() {
+		const { client_id, client_secret, access_token } = this.get_values();
+		if (client_id ? client_secret : access_token) return true;
+		frappe.msgprint(
+			client_id
+				? __("Enter the Client Secret of the Shopify app.")
+				: __("Enter the Client ID and the Client Secret, or an Access Token.")
+		);
+		return false;
 	}
 
 	// The settings refuse Sync Stock Levels without a location to sync. Say it on this step, not at the save.
@@ -395,7 +408,7 @@ class SetupWizard {
 			freeze_message: __("Asking Shopify..."),
 		}).then(({ message: r }) => {
 			const scopes = r.missing_scopes.length
-				? `<div class="text-warning">${__("The access token misses these scopes: {0}. Add them in the Shopify app, then update the app.", [r.missing_scopes.join(", ")])}</div>`
+				? `<div class="text-warning">${__("The access token misses these scopes: {0}. Add them in the Shopify app, and approve them in the store. Then test again.", [r.missing_scopes.join(", ")])}</div>`
 				: `<div class="text-muted">${__("The access token has the scopes that the selected features need.")}</div>`;
 			$result.html(`<div class="ss-result">
 				<div class="text-success">${__("Connected to {0} ({1}).", [frappe.utils.escape_html(r.shop), r.currency])}</div>${scopes}</div>`);

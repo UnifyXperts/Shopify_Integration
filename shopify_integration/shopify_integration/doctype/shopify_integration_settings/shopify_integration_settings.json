@@ -11,7 +11,14 @@
   "shop_name",
   "column_break_connection",
   "api_version",
+  "access_section",
+  "client_id",
+  "client_secret",
+  "column_break_access",
   "access_token",
+  "access_token_expires_on",
+  "generate_access_token",
+  "test_connection",
   "order_sync_tab",
   "sales_order_section",
   "company",
@@ -31,7 +38,6 @@
   "order_edit_webhook",
   "order_edit_webhook_endpoint",
   "column_break_webhook",
-  "client_secret",
   "register_webhook",
   "errors_section",
   "error_alert_email",
@@ -149,11 +155,51 @@
    "mandatory_depends_on": "enabled"
   },
   {
-   "description": "The Admin API access token of the Shopify app. It needs the read_orders scope.",
+   "fieldname": "access_section",
+   "fieldtype": "Section Break",
+   "label": "Shopify App"
+  },
+  {
+   "description": "From the Settings of the app in the Shopify Dev Dashboard.",
+   "fieldname": "client_id",
+   "fieldtype": "Data",
+   "label": "Client ID"
+  },
+  {
+   "description": "The Client Secret of the Shopify app. Shopify also signs each webhook with it.",
+   "fieldname": "client_secret",
+   "fieldtype": "Password",
+   "label": "Client Secret",
+   "mandatory_depends_on": "eval:doc.client_id || doc.order_edit_webhook"
+  },
+  {
+   "fieldname": "column_break_access",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Generate Access Token sets it from the Client ID and the Client Secret, and the app renews it. Or enter the permanent token of an older Shopify app.",
    "fieldname": "access_token",
    "fieldtype": "Password",
    "label": "Access Token",
-   "mandatory_depends_on": "enabled"
+   "mandatory_depends_on": "eval:doc.enabled && !doc.client_id"
+  },
+  {
+   "description": "The app renews the token before this time.",
+   "fieldname": "access_token_expires_on",
+   "fieldtype": "Datetime",
+   "label": "Access Token Expires On",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "generate_access_token",
+   "fieldtype": "Button",
+   "label": "Generate Access Token"
+  },
+  {
+   "fieldname": "test_connection",
+   "fieldtype": "Button",
+   "label": "Test Connection"
   },
   {
    "fieldname": "order_sync_tab",
@@ -271,14 +317,6 @@
   {
    "fieldname": "column_break_webhook",
    "fieldtype": "Column Break"
-  },
-  {
-   "depends_on": "order_edit_webhook",
-   "description": "The client secret of the Shopify app. Shopify signs each webhook with it.",
-   "fieldname": "client_secret",
-   "fieldtype": "Password",
-   "label": "Client Secret",
-   "mandatory_depends_on": "order_edit_webhook"
   },
   {
    "depends_on": "order_edit_webhook",
@@ -827,7 +865,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-15 10:00:00.000000",
+ "modified": "2026-12-28 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Shopify Integration",
  "name": "Shopify Integration Settings",
