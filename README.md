@@ -70,7 +70,7 @@ The Delivery Notes, Sales Invoices and credit notes of an order take its value. 
 - Frappe Framework and ERPNext v16, on Python 3.14.
 - The scheduler on, because the syncs are background jobs.
 - Optional: Frappe's [TaxJar Integration](https://github.com/frappe/taxjar_integration) app, `version-16` branch, for the TaxJar Tax Handling.
-- A Shopify custom app with an Admin API access token. The app calls the Shopify GraphQL Admin API through the official [ShopifyAPI](https://github.com/Shopify/shopify_python_api) client. The default API version is `2026-10`, and any version that Shopify supports works.
+- A Shopify app that is installed in the store, with its Client ID and Client Secret from the Shopify Dev Dashboard. An older custom app with a permanent Admin API access token also works. This app calls the Shopify GraphQL Admin API through the official [ShopifyAPI](https://github.com/Shopify/shopify_python_api) client. The default API version is `2026-10`, and any version that Shopify supports works.
 
 ## Install
 
@@ -84,7 +84,7 @@ bench --site <site-name> migrate
 
 As a System Manager, open the **Shopify Setup** page and click **Connect a Store**. The page has five steps, and it checks each step before the next one:
 
-1. **Connect:** the Shop Name, the API Version and the access token. **Test Connection** shows the scopes that the token does not have.
+1. **Connect:** the Shop Name, the API Version, and the Client ID with its Client Secret. The app gets the access token from Shopify and renews it before it ends. **Test Connection** shows the scopes that the token does not have.
 2. **Orders:** the Company, the Marketplace, the Price List, the Warehouse, and the tax and shipping accounts.
 3. **Features:** the TaxJar Tax Handling, when the TaxJar app is installed, and the options that the store needs.
 4. **Locations:** the Warehouse of each Shopify location, when you sync stock or move fulfillment orders.
@@ -97,6 +97,7 @@ The user guide page [Connect a Shopify Store](https://github.com/UnifyXperts/Sho
 | Job | Runs | Does work when |
 | --- | --- | --- |
 | Order sync | Every 10 minutes | Always, for each enabled store |
+| Access token renewal | Every hour | A generated token ends within 3 hours |
 | Shipment tracking | Every 5 minutes | Send Shipment Tracking to Shopify is on |
 | Stock sync | Every 5 minutes, at the interval of the store | Sync Stock Levels is on |
 | Late payments | Every 30 minutes | Make Payment Entries is on |
@@ -109,6 +110,7 @@ Shopify removes an API version about one year after its release. Change the **AP
 | Problem | Fix |
 | --- | --- |
 | No orders come in | Tick **Enabled**, and check that the scheduler is on. Look in the Error Log for entries that start with "Shopify". |
+| Shopify gives no access token | Check the **Client ID** and the **Client Secret**. The Shopify app must be installed in the store, and be in the organization that owns the store. |
 | A SKU has no Item | Make the Item with the SKU as its Item Code, or turn on **Create Missing Items**. |
 | A delivery method has no Shopify Shipping Method | Add a row for it in the **Shopify Shipping Method** list. |
 | An old order did not come in | The scheduled sync gets only the last days. Click **Sync Orders** on the settings. |

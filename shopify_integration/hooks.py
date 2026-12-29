@@ -43,6 +43,7 @@ scheduler_events = {
     "cron": {
         "*/10 * * * *": ["shopify_integration.shopify_selling.sync.order_sync_job"],
         "*/30 * * * *": ["shopify_integration.shopify_selling.payment_sweep.payment_sweep_job"],
+        "5 * * * *": ["shopify_integration.shopify_selling.access_token.renew_tokens_job"],
         "15 * * * *": ["shopify_integration.shopify_selling.payouts.payout_sync_job"],
         "*/5 * * * *": [
             "shopify_integration.shopify_selling.fulfillment.shipments.send_tracking_job",
